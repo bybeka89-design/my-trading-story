@@ -1,0 +1,628 @@
+!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Trading Story — AI Forex Trading Workspace</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">XAU / EUR / DXY</div>
+      <div>
+        <h1 id="appTitle">My Trading Story</h1>
+        <p id="subHeaderInfo" class="muted"></p>
+      </div>
+    </div>
+
+    <div class="top-controls">
+      <select id="pairFilter" class="select-sm" aria-label="Instrument Filter">
+        <option value="ALL">All Pairs (XAU / EUR / DXY)</option>
+        <option value="XAU/USD">XAU/USD</option>
+        <option value="EUR/USD">EUR/USD</option>
+        <option value="DXY">DXY</option>
+      </select>
+      <button id="langToggle" class="btn btn-gold" type="button">English / አማርኛ</button>
+    </div>
+  </header>
+
+  <nav class="nav-bar" id="mainNav">
+    <button class="nav-btn active" data-section="dashboard" id="navDashboard">Dashboard</button>
+    <button class="nav-btn" data-section="morning" id="navMorning">Morning Analysis</button>
+    <button class="nav-btn" data-section="weekly" id="navWeekly">Weekly Analysis</button>
+    <button class="nav-btn" data-section="plan" id="navPlan">Daily Trading Plan</button>
+    <button class="nav-btn" data-section="studio" id="navStudio">Video Studio</button>
+    <button class="nav-btn" data-section="journal" id="navJournal">Trading Journal</button>
+    <button class="nav-btn" data-section="analytics" id="navAnalytics">Performance Analytics</button>
+    <button class="nav-btn" data-section="goals" id="navGoals">Daily Goals</button>
+    <button class="nav-btn" data-section="coach" id="navCoach">AI Trading Coach</button>
+    <button class="nav-btn" data-section="settings" id="navSettings">Settings</button>
+  </nav>
+
+  <main class="workspace">
+    <!-- 1. DASHBOARD -->
+    <section id="dashboard" class="section active">
+      <div class="section-head">
+        <h2 id="dashHeading">Trading Command Dashboard</h2>
+        <span id="dashStageBadge" class="pill">Day Trading • Fundamental • Technical • Market Structure • Liquidity • Range Box • MSS</span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="card kpi">
+          <span id="lblKpiPnl">Net P&amp;L ($)</span>
+          <strong id="kpiPnl">$0.00</strong>
+          <small id="kpiTradesSub">0 trades logged</small>
+        </div>
+        <div class="card kpi">
+          <span id="lblKpiWinRate">Win Rate</span>
+          <strong id="kpiWinRate">0.0%</strong>
+          <small id="kpiLossRateSub">Loss rate: 0.0%</small>
+        </div>
+        <div class="card kpi">
+          <span id="lblKpiProfit">Total Profit / Loss</span>
+          <strong id="kpiProfit">$0.00</strong>
+          <small id="kpiLossSub">Loss: $0.00</small>
+        </div>
+        <div class="card kpi">
+          <span id="lblKpiAvgRr">Avg R:R &amp; Expectancy</span>
+          <strong id="kpiAvgRr">0.00R</strong>
+          <small id="kpiExpSub">Expectancy: $0.00</small>
+        </div>
+        <div class="card kpi">
+          <span id="lblKpiMaxDd">Max Drawdown ($)</span>
+          <strong id="kpiMaxDd">$0.00</strong>
+          <small id="kpiGoalsSub">Daily goal progress: 0%</small>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3 id="eqChartTitle">Equity Curve ($)</h3>
+          <canvas id="dashEquityCanvas" height="220"></canvas>
+        </div>
+        <div class="card">
+          <h3 id="pairPerfTitle">Instrument Breakdown (XAU/USD, EUR/USD, DXY)</h3>
+          <div id="pairBreakdownBox" class="stack-sm"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 id="recentLogTitle">Recent Journal Entries</h3>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Time</th>
+                <th>Symbol</th>
+                <th>Dir</th>
+                <th>Entry / Exit</th>
+                <th>SL / TP</th>
+                <th>Lot</th>
+                <th>Result</th>
+                <th>P&amp;L ($)</th>
+              </tr>
+            </thead>
+            <tbody id="dashRecentTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. MORNING ANALYSIS -->
+    <section id="morning" class="section">
+      <div class="section-head">
+        <h2 id="morningHeading">Daily Morning Market Analysis</h2>
+        <button id="btnGenMorning" class="btn btn-gold" type="button">Generate Morning Analysis</button>
+      </div>
+
+      <div class="card">
+        <div class="meta-bar">
+          <div><strong id="lblDateEth">Date &amp; Ethiopia Time:</strong> <span id="morningClock"></span></div>
+          <div><strong id="lblSource">Data Source:</strong> <span id="morningSource">Verified Journal + User Inputs (No Invented Prices/News)</span></div>
+          <div><strong id="lblUpdated">Last Updated:</strong> <span id="morningUpdated">Not generated yet</span></div>
+          <div><strong id="lblBiasBadge">Bias:</strong> <span id="morningBiasPill" class="pill">NEUTRAL</span></div>
+        </div>
+
+        <div class="form-grid mt-12">
+          <div>
+            <label id="lblMInstrument" for="mInstrument">Focus Instrument</label>
+            <select id="mInstrument">
+              <option value="XAU/USD">XAU/USD (Gold)</option>
+              <option value="EUR/USD">EUR/USD</option>
+              <option value="DXY">DXY (US Dollar Index)</option>
+            </select>
+          </div>
+          <div>
+            <label id="lblMBias" for="mBias">Overall Bias</label>
+            <select id="mBias">
+              <option value="Bullish">Bullish</option>
+              <option value="Bearish">Bearish</option>
+              <option value="Neutral">Neutral</option>
+            </select>
+          </div>
+          <div>
+            <label id="lblMNewsLink" for="mNewsLink">News Source Link (Optional)</label>
+            <input id="mNewsLink" type="url" placeholder="https://www.forexfactory.com or official release URL" />
+          </div>
+        </div>
+
+        <div class="form-grid mt-12">
+          <div>
+            <label id="lblMConditions" for="mConditions">Current Market Conditions &amp; USD / Yields</label>
+            <textarea id="mConditions" rows="3" placeholder="Current market conditions, USD strength/weakness, Treasury yields relevance..."></textarea>
+          </div>
+          <div>
+            <label id="lblMNews" for="mNews">High-Impact Economic News &amp; Calendar</label>
+            <textarea id="mNews" rows="3" placeholder="High-impact economic events, schedule, expected volatility..."></textarea>
+          </div>
+          <div>
+            <label id="lblMXau" for="mXau">XAU/USD (Gold) Outlook</label>
+            <textarea id="mXau" rows="3" placeholder="Gold fundamental & technical day-trading outlook..."></textarea>
+          </div>
+          <div>
+            <label id="lblMEur" for="mEur">EUR/USD Outlook</label>
+            <textarea id="mEur" rows="3" placeholder="EUR/USD fundamental & technical day-trading outlook..."></textarea>
+          </div>
+          <div>
+            <label id="lblMDxy" for="mDxy">DXY Outlook</label>
+            <textarea id="mDxy" rows="3" placeholder="US Dollar Index structure & correlation outlook..."></textarea>
+          </div>
+          <div>
+            <label id="lblMStructure" for="mStructure">Market Structure, Liquidity, Range Box &amp; MSS</label>
+            <textarea id="mStructure" rows="3" placeholder="Support/Resistance, buy/sell-side liquidity, Range Box highs/lows, possible MSS..."></textarea>
+          </div>
+          <div>
+            <label id="lblMScenarios" for="mScenarios">Bullish / Bearish Scenarios &amp; Invalidation</label>
+            <textarea id="mScenarios" rows="3" placeholder="Bullish scenario, bearish scenario, trade opportunities, invalidation conditions..."></textarea>
+          </div>
+          <div>
+            <label id="lblMAmharic" for="mAmharicSummary">Amharic Explanation / የአማርኛ ማብራሪያ</label>
+            <textarea id="mAmharicSummary" rows="3" placeholder="የጠዋት ትንተና የአማርኛ ማብራሪያ ከእንግሊዝኛ የፎሬክስ ቃላት ጋር..."></textarea>
+          </div>
+        </div>
+
+        <div class="btn-row mt-12">
+          <button id="btnSaveMorning" class="btn btn-primary" type="button">Save Morning Report</button>
+          <span id="morningMsg" class="status-ok"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 id="morningPreviewTitle">Generated Morning Report</h3>
+        <div id="morningReportView" class="report-box"></div>
+      </div>
+    </section>
+
+    <!-- 3. WEEKLY ANALYSIS -->
+    <section id="weekly" class="section">
+      <div class="section-head">
+        <h2 id="weeklyHeading">Weekly Market Analysis</h2>
+        <div class="btn-row">
+          <button id="btnGenWeekly" class="btn btn-gold" type="button">Create Weekly Analysis</button>
+          <button id="btnExportWeekly" class="btn btn-secondary" type="button">Export Weekly (.txt)</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="form-grid">
+          <div>
+            <label id="lblWWeek" for="wWeekLabel">Week Label</label>
+            <input id="wWeekLabel" type="text" placeholder="Week of Dec 14, 2026" />
+          </div>
+          <div>
+            <label id="lblWFund" for="wFundamental">Weekly Fundamental &amp; Major Events</label>
+            <input id="wFundamental" type="text" placeholder="Weekly macro themes, central banks, CPI/NFP/PMI..." />
+          </div>
+        </div>
+
+        <div class="form-grid mt-12">
+          <div>
+            <label id="lblWXau" for="wXau">Weekly XAU/USD Outlook</label>
+            <textarea id="wXau" rows="3" placeholder="Weekly Gold structure, liquidity draws, range box..."></textarea>
+          </div>
+          <div>
+            <label id="lblWEur" for="wEur">Weekly EUR/USD Outlook</label>
+            <textarea id="wEur" rows="3" placeholder="Weekly EUR/USD structure, liquidity, scenarios..."></textarea>
+          </div>
+          <div>
+            <label id="lblWDxy" for="wDxy">Weekly DXY Outlook</label>
+            <textarea id="wDxy" rows="3" placeholder="Weekly DXY direction, liquidity & MSS zones..."></textarea>
+          </div>
+          <div>
+            <label id="lblWScenarios" for="wScenarios">Weekly Scenarios, Liquidity &amp; Key Risks</label>
+            <textarea id="wScenarios" rows="3" placeholder="Weekly bullish/bearish scenarios, key liquidity areas, invalidation & risks..."></textarea>
+          </div>
+        </div>
+
+        <div class="btn-row mt-12">
+          <button id="btnSaveWeekly" class="btn btn-primary" type="button">Save &amp; Archive Weekly Report</button>
+          <span id="weeklyMsg" class="status-ok"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 id="weeklyArchiveTitle">Saved Weekly Reports Archive</h3>
+        <div id="weeklyArchiveList" class="stack-sm"></div>
+      </div>
+    </section>
+
+    <!-- 4. DAILY TRADING PLAN -->
+    <section id="plan" class="section">
+      <div class="section-head">
+        <h2 id="planHeading">Automatic &amp; Editable Daily Trading Plan</h2>
+        <div class="btn-row">
+          <button id="btnAutoPlan" class="btn btn-gold" type="button">Auto-Build From Morning Analysis</button>
+          <button id="btnApprovePlan" class="btn btn-primary" type="button">Approve Daily Plan</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="meta-bar">
+          <div><strong id="lblPlanStatus">Plan Status:</strong> <span id="planStatusBadge" class="pill">DRAFT</span></div>
+          <div><strong id="lblPlanExecution">Execution Mode:</strong> <span id="planExecBadge">Manual Approval Only (No Auto-Execution)</span></div>
+        </div>
+
+        <div class="form-grid mt-12">
+          <div>
+            <label id="lblPInstrument" for="pInstrument">Trading Instrument</label>
+            <select id="pInstrument">
+              <option value="XAU/USD">XAU/USD</option>
+              <option value="EUR/USD">EUR/USD</option>
+              <option value="DXY">DXY</option>
+            </select>
+          </div>
+          <div>
+            <label id="lblPBias" for="pBias">Daily Market Bias</label>
+            <select id="pBias">
+              <option value="Bullish">Bullish</option>
+              <option value="Bearish">Bearish</option>
+              <option value="Neutral">Neutral</option>
+            </select>
+          </div>
+          <div>
+            <label id="lblPEntry" for="pEntry">Entry Conditions &amp; MSS Confirmation</label>
+            <input id="pEntry" type="text" placeholder="Range Box reaction + MSS confirmation" />
+          </div>
+          <div>
+            <label id="lblPSl" for="pSl">Stop Loss (Price / Level)</label>
+            <input id="pSl" type="text" placeholder="Below liquidity sweep / Range invalidation" />
+          </div>
+          <div>
+            <label id="lblPTp" for="pTp">Take Profit (Target Level)</label>
+            <input id="pTp" type="text" placeholder="Opposite liquidity pool / Range target" />
+          </div>
+          <div>
+            <label id="lblPRr" for="pRr">Risk-to-Reward &amp; Position Sizing</label>
+            <input id="pRr" type="text" placeholder="1:3 R:R | Risk $25 (0.02 - 0.10 lot)" />
+          </div>
+          <div class="full-width">
+            <label id="lblPLiquidity" for="pLiquidity">Liquidity Levels, Range Box &amp; Why Take / Avoid Trade</label>
+            <textarea id="pLiquidity" rows="3" placeholder="Key liquidity levels, Range Box boundaries, MSS confirmation, reasons to take or avoid trade..."></textarea>
+          </div>
+        </div>
+
+        <div class="btn-row mt-12">
+          <button id="btnSavePlan" class="btn btn-secondary" type="button">Save Plan Edits</button>
+          <span id="planMsg" class="status-ok"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. VIDEO RECORDING STUDIO -->
+    <section id="studio" class="section">
+      <div class="section-head">
+        <h2 id="studioHeading">Video Recording Studio (Screen + Webcam + Mic)</h2>
+        <span id="studioPolicyBadge" class="pill">Protected Archive • Never Auto-Deleted</span>
+      </div>
+
+      <div class="card">
+        <div class="form-grid">
+          <div>
+            <label id="lblVidCategory" for="vidCategory">Video Category</label>
+            <select id="vidCategory">
+              <option value="Daily Morning Analysis Videos">A. Daily Morning Analysis Videos</option>
+              <option value="Weekly Market Analysis Videos">B. Weekly Market Analysis Videos</option>
+            </select>
+          </div>
+          <div>
+            <label id="lblVidMode" for="vidMode">Capture Mode</label>
+            <select id="vidMode">
+              <option value="screen+mic">Screen + Microphone</option>
+              <option value="webcam+mic">Webcam + Microphone</option>
+              <option value="screen-only">Screen Only</option>
+            </select>
+          </div>
+          <div>
+            <label id="lblVidTitle" for="vidTitle">Video Title &amp; Linked Analysis</label>
+            <input id="vidTitle" type="text" placeholder="XAU/USD Morning Analysis - Dec 13, 2026" />
+          </div>
+        </div>
+
+        <div class="video-stage mt-12">
+          <video id="studioPreview" controls playsinline muted></video>
+        </div>
+
+        <div class="btn-row mt-12">
+          <button id="btnRecStart" class="btn btn-gold" type="button">Start Recording</button>
+          <button id="btnRecPause" class="btn btn-secondary" type="button" disabled>Pause</button>
+          <button id="btnRecResume" class="btn btn-secondary" type="button" disabled>Resume</button>
+          <button id="btnRecStop" class="btn btn-danger" type="button" disabled>Stop &amp; Save</button>
+          <span id="studioStatus" class="muted">Ready</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 id="vidLibraryTitle">Saved Video Library (By Category &amp; Date)</h3>
+        <div id="videoLibraryList" class="stack-sm"></div>
+      </div>
+    </section>
+
+    <!-- 6. AUTOMATIC TRADING JOURNAL -->
+    <section id="journal" class="section">
+      <div class="section-head">
+        <h2 id="journalHeading">Trading Journal &amp; MetaTrader 5 Sync</h2>
+        <div class="btn-row">
+          <button id="btnConnectMt5" class="btn btn-gold" type="button">Configure MT5 Integration</button>
+          <label class="btn btn-secondary file-btn">
+            Import MT5 CSV
+            <input id="mt5CsvInput" type="file" accept=".csv,text/csv" hidden />
+          </label>
+        </div>
+      </div>
+
+      <div id="mt5Panel" class="card hidden">
+        <h3 id="mt5PanelTitle">MetaTrader 5 Secure Connection</h3>
+        <p id="mt5Notice" class="muted mb-12">
+          Enter MT5 terminal/account ID or bridge endpoint for trade sync. Never store Google passwords or MT5 master passwords.
+        </p>
+        <div class="form-grid">
+          <div>
+            <label for="mt5LoginId">MT5 Account / Investor ID</label>
+            <input id="mt5LoginId" type="text" placeholder="e.g. 50123456 (Read-Only / Investor)" />
+          </div>
+          <div>
+            <label for="mt5Server">MT5 Server Name</label>
+            <input id="mt5Server" type="text" placeholder="e.g. Exness-MT5Real" />
+          </div>
+          <div>
+            <label for="mt5BridgeUrl">Sync Endpoint / Webhook URL (Optional)</label>
+            <input id="mt5BridgeUrl" type="text" placeholder="https://your-cloud-bridge.example/mt5-sync" />
+          </div>
+        </div>
+        <div class="btn-row mt-12">
+          <button id="btnSaveMt5" class="btn btn-primary" type="button">Save MT5 Connection</button>
+          <span id="mt5Msg" class="status-ok"></span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 id="manualTradeTitle">Manual Trade Entry &amp; Screenshot</h3>
+        <form id="tradeForm" class="form-grid">
+          <div>
+            <label for="tSymbol">Symbol</label>
+            <select id="tSymbol">
+              <option value="XAU/USD">XAU/USD</option>
+              <option value="EUR/USD">EUR/USD</option>
+              <option value="DXY">DXY</option>
+            </select>
+          </div>
+          <div>
+            <label for="tDir">Direction</label>
+            <select id="tDir">
+              <option value="Buy">Buy</option>
+              <option value="Sell">Sell</option>
+            </select>
+          </div>
+          <div>
+            <label for="tEntry">Entry Price</label>
+            <input id="tEntry" type="number" step="any" placeholder="2650.50" required />
+          </div>
+          <div>
+            <label for="tExit">Exit Price</label>
+            <input id="tExit" type="number" step="any" placeholder="2665.50" required />
+          </div>
+          <div>
+            <label for="tSl">Stop Loss</label>
+            <input id="tSl" type="number" step="any" placeholder="2645.50" />
+          </div>
+          <div>
+            <label for="tTp">Take Profit</label>
+            <input id="tTp" type="number" step="any" placeholder="2665.50" />
+          </div>
+          <div>
+            <label for="tLot">Lot Size</label>
+            <input id="tLot" type="number" step="0.01" placeholder="0.10" required />
+          </div>
+          <div>
+            <label for="tPnl">Profit / Loss ($)</label>
+            <input id="tPnl" type="number" step="0.01" placeholder="75.00 or -25.00" required />
+          </div>
+          <div>
+            <label for="tEntryTime">Entry Time</label>
+            <input id="tEntryTime" type="datetime-local" />
+          </div>
+          <div>
+            <label for="tExitTime">Exit Time</label>
+            <input id="tExitTime" type="datetime-local" />
+          </div>
+          <div>
+            <label for="tDuration">Duration (e.g. 45m / 2h)</label>
+            <input id="tDuration" type="text" placeholder="1h 20m" />
+          </div>
+          <div>
+            <label for="tScreenshot">Screenshot Upload</label>
+            <input id="tScreenshot" type="file" accept="image/*" />
+          </div>
+          <div class="full-width">
+            <label for="tNotes">Setup Notes (Range Box, Liquidity, MSS, Emotion)</label>
+            <input id="tNotes" type="text" placeholder="London session Range Box sweep + MSS on 15m..." />
+          </div>
+          <div class="full-width">
+            <button type="submit" class="btn btn-primary">Save Trade to Journal</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <h3 id="journalTableTitle">All Trades</h3>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th>Symbol</th>
+                <th>Dir</th>
+                <th>Entry</th>
+                <th>Exit</th>
+                <th>SL / TP</th>
+                <th>Lot</th>
+                <th>Entry Time</th>
+                <th>Exit Time</th>
+                <th>Duration</th>
+                <th>P&amp;L ($)</th>
+                <th>Shot</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="journalTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. PERFORMANCE ANALYTICS -->
+    <section id="analytics" class="section">
+      <div class="section-head">
+        <h2 id="analyticsHeading">Performance Analytics</h2>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="card kpi">
+          <span>Win Rate</span>
+          <strong id="anWinRate">0.0%</strong>
+        </div>
+        <div class="card kpi">
+          <span>Loss Rate</span>
+          <strong id="anLossRate">0.0%</strong>
+        </div>
+        <div class="card kpi">
+          <span>Total Profit</span>
+          <strong id="anTotalProfit" class="pos">$0.00</strong>
+        </div>
+        <div class="card kpi">
+          <span>Total Loss</span>
+          <strong id="anTotalLoss" class="neg">$0.00</strong>
+        </div>
+        <div class="card kpi">
+          <span>Avg R:R / Expectancy</span>
+          <strong id="anExp">$0.00</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Daily &amp; Weekly Performance Summary</h3>
+        <div id="analyticsSummaryBox" class="stack-sm"></div>
+      </div>
+    </section>
+
+    <!-- 8. DAILY GOALS -->
+    <section id="goals" class="section">
+      <div class="section-head">
+        <h2 id="goalsHeading">Daily Goals &amp; End-of-Day Review</h2>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Morning Goals &amp; Rules</h3>
+          <div class="stack-sm">
+            <div><label for="gTrading">Today's Trading Goal</label><input id="gTrading" type="text" placeholder="Execute A+ Range Box + MSS setups cleanly" /></div>
+            <div><label for="gLearning">Learning Goal</label><input id="gLearning" type="text" placeholder="Review liquidity sweep & session structure" /></div>
+            <div><label for="gPersonal">Personal Development Goal</label><input id="gPersonal" type="text" placeholder="Stay calm, walk/breathe between sessions" /></div>
+            <div class="form-grid">
+              <div><label for="gMaxTrades">Max Number of Trades</label><input id="gMaxTrades" type="number" min="1" value="2" /></div>
+              <div><label for="gMaxRisk">Max Daily Risk ($)</label><input id="gMaxRisk" type="number" step="0.01" value="50" /></div>
+            </div>
+            <div><label for="gNewsAvoid">News Events to Avoid</label><input id="gNewsAvoid" type="text" placeholder="High-impact red folder releases" /></div>
+            <div><label for="gRules">Trading Rules to Follow</label><textarea id="gRules" rows="3" placeholder="Follow Range Box + MSS, stop after limits..."></textarea></div>
+            <button id="btnSaveGoals" class="btn btn-primary" type="button">Save Morning Goals</button>
+            <span id="goalsMsg" class="status-ok"></span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>End-of-Day Review</h3>
+          <div class="stack-sm">
+            <div><label for="rFollowedPlan">Did I follow my trading plan?</label><input id="rFollowedPlan" type="text" /></div>
+            <div><label for="rRespectedRisk">Did I respect my risk management?</label><input id="rRespectedRisk" type="text" /></div>
+            <div><label for="rUnnecessary">Did I take unnecessary trades?</label><input id="rUnnecessary" type="text" /></div>
+            <div><label for="rMistakes">What mistakes did I make?</label><input id="rMistakes" type="text" /></div>
+            <div><label for="rLearned">What did I learn today?</label><input id="rLearned" type="text" /></div>
+            <div><label for="rImprove">What should I improve tomorrow?</label><input id="rImprove" type="text" /></div>
+            <button id="btnSaveReview" class="btn btn-gold" type="button">Save Daily Review</button>
+            <span id="reviewMsg" class="status-ok"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. AI TRADING COACH -->
+    <section id="coach" class="section">
+      <div class="section-head">
+        <h2 id="coachHeading">AI Trading Coach</h2>
+        <button id="btnRunCoach" class="btn btn-gold" type="button">Analyze My Trading History</button>
+      </div>
+
+      <div class="card">
+        <p class="muted mb-12">
+          Distinguishes between <strong>Verified Data Facts</strong> (from your logged trades/plan) and <strong>Coach Analysis &amp; Recommendations</strong>.
+        </p>
+        <div id="coachOutput" class="report-box"></div>
+      </div>
+    </section>
+
+    <!-- 10. SETTINGS & CLOUD / AUTH -->
+    <section id="settings" class="section">
+      <div class="section-head">
+        <h2 id="settingsHeading">Account, Cloud Sync &amp; Settings</h2>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Account &amp; Privacy Session</h3>
+          <p class="muted mb-12">
+            Local private workspace storage is active now. Connect Supabase / Google OAuth in the Cloud Sync card for multi-device cloud database &amp; cloud video storage.
+          </p>
+          <div class="form-grid">
+            <div><label for="authEmail">Account Email</label><input id="authEmail" type="email" placeholder="trader@example.com" /></div>
+            <div><label for="authPass">Password (Local Session)</label><input id="authPass" type="password" placeholder="••••••••" /></div>
+          </div>
+          <div class="btn-row mt-12">
+            <button id="btnEmailSignIn" class="btn btn-primary" type="button">Sign In / Save Profile</button>
+            <button id="btnGoogleOAuthInfo" class="btn btn-secondary" type="button">Google OAuth Setup</button>
+            <button id="btnResetPass" class="btn btn-secondary" type="button">Reset Password</button>
+          </div>
+          <p id="authStatus" class="status-ok mt-12"></p>
+        </div>
+
+        <div class="card">
+          <h3>Cloud Database, Cloud Storage &amp; AI API Config</h3>
+          <div class="form-grid">
+            <div><label for="cfgStartBal">Starting Balance ($)</label><input id="cfgStartBal" type="number" step="0.01" value="10000" /></div>
+            <div><label for="cfgRiskTrade">Default Risk per Trade ($)</label><input id="cfgRiskTrade" type="number" step="0.01" value="25" /></div>
+            <div><label for="cfgSupabaseUrl">Supabase / Cloud DB URL</label><input id="cfgSupabaseUrl" type="text" placeholder="https://xxxx.supabase.co" /></div>
+            <div><label for="cfgAiEndpoint">AI Coach / Analysis API Endpoint</label><input id="cfgAiEndpoint" type="text" placeholder="https://your-backend.example/api/analyze" /></div>
+          </div>
+          <div class="btn-row mt-12">
+            <button id="btnSaveConfig" class="btn btn-gold" type="button">Save Settings</button>
+            <button id="btnExportBackup" class="btn btn-secondary" type="button">Export JSON Backup</button>
+            <button id="btnClearAll" class="btn btn-danger" type="button">Clear Local Data</button>
+          </div>
+          <p id="cfgStatus" class="status-ok mt-12"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="scripts.js"></script>
+</body>
+</html>
