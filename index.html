@@ -34,8 +34,14 @@
     <section id="dashboard" class="tab-content active">
       <div class="card">
         <h2 id="hDashboard">Dashboard Overview</h2>
-        <div class="grid-3" id="dashStats"></div>
+        <div class="grid-4" id="dashStats"></div>
       </div>
+
+      <div class="card">
+        <h3>Equity & Percentage Change Line Chart</h3>
+        <div id="dashLineChart" class="chart-box"></div>
+      </div>
+
       <div class="grid-2">
         <div class="card">
           <h3 id="hRecentTrades">Recent Trades</h3>
@@ -95,7 +101,7 @@
       </div>
     </section>
 
-    <!-- 3. STRATEGY CHECKLIST (D1 -> H4 -> RANGE BOX -> M15) -->
+    <!-- 3. STRATEGY CHECKLIST -->
     <section id="strategy" class="tab-content">
       <div class="card">
         <h2 id="hStrategy">Strategy Checklist</h2>
@@ -140,13 +146,14 @@
           <label>Reward if this trade wins (R)
             <input type="number" step="0.1" id="cRewardR" value="3" />
           </label>
-          <label>Outcome
+          <div class="step-block">
+            <div class="step-title">Outcome</div>
             <div class="choice-row">
               <button type="button" class="choice-btn" data-group="outcome" data-val="Won" onclick="selectChoice(this)">Won</button>
               <button type="button" class="choice-btn" data-group="outcome" data-val="Lost" onclick="selectChoice(this)">Lost</button>
               <button type="button" class="choice-btn" data-group="outcome" data-val="Break even" onclick="selectChoice(this)">Break even</button>
             </div>
-          </label>
+          </div>
         </div>
 
         <div class="grid-2">
@@ -160,7 +167,7 @@
       </div>
     </section>
 
-    <!-- 4. MY TRADING STORY STRATEGY PLAN (STANDALONE) -->
+    <!-- 4. STRATEGY PLAN -->
     <section id="strategyPlan" class="tab-content">
       <div class="card">
         <h2 id="hStrategyPlan">My Trading Story Strategy Plan</h2>
@@ -308,15 +315,16 @@
       </div>
     </section>
 
-    <!-- 9. VIDEO STUDIO (LIVE RECORD + LINK LOGS) -->
+    <!-- 9. VIDEO STUDIO -->
     <section id="video" class="tab-content">
       <div class="card">
         <h2 id="hVideo">Video Studio (Live Record & Links)</h2>
-        <p class="muted-note">Record your screen/TradingView session directly in the browser or save TradingView/video links to open in a new tab.</p>
+        <p class="muted-note">Record your screen/TradingView session in the browser or save video/TradingView links to open in a new tab.</p>
         <div class="grid-2">
           <button class="btn-gold" type="button" onclick="startScreenRecord()">🔴 Start Recording Screen / TradingView</button>
           <button class="btn-secondary" type="button" onclick="stopScreenRecord()">⏹ Stop & Download Recording</button>
         </div>
+        <div id="recStatus" class="muted-note mt-12">Status: Ready</div>
         <video id="liveRecorderPreview" controls class="video-player"></video>
       </div>
 
@@ -346,7 +354,7 @@
     <section id="performance" class="tab-content">
       <div class="card">
         <h2 id="hPerformance">Performance & Strategy Consistency</h2>
-        <div class="grid-3" id="perfStats"></div>
+        <div class="grid-4" id="perfStats"></div>
         <div id="perfStrategyBox" class="coach-box"></div>
       </div>
       <div class="card">
@@ -365,7 +373,7 @@
       </div>
     </section>
 
-    <!-- 12. SETTINGS (ACCOUNT SIZE, DEPOSITS & WITHDRAWALS) -->
+    <!-- 12. SETTINGS -->
     <section id="settings" class="tab-content">
       <div class="card">
         <h2 id="hSettings">Settings & Account Capital</h2>
