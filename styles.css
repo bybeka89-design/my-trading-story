@@ -4,7 +4,9 @@ body { background: #0b1324; color: #f1f5f9; line-height: 1.5; }
 .brand { display: flex; align-items: center; gap: 12px; }
 .badge { background: #facc15; color: #0f172a; font-weight: 700; padding: 4px 10px; border-radius: 6px; font-size: 12px; }
 .brand h1 { font-size: 20px; color: #ffffff; }
-.tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+.lang-btn { background: #2563eb; color: #ffffff; border: none; padding: 7px 12px; border-radius: 8px; cursor: pointer; font-weight: 700; font-size: 13px; }
+.lang-btn:hover { background: #1d4ed8; }
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; width: 100%; margin-top: 6px; }
 .tab-btn { background: #1e293b; color: #cbd5e1; border: none; padding: 7px 12px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 13px; transition: 0.2s; }
 .tab-btn.active, .tab-btn:hover { background: #facc15; color: #0f172a; }
 .container { max-width: 1150px; margin: 24px auto; padding: 0 16px; }
@@ -28,7 +30,7 @@ input:focus, select:focus, textarea:focus { outline: none; border-color: #facc15
 .btn-danger { background: #dc2626; color: #ffffff; border: none; padding: 10px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; }
 .settings-actions { margin-top: 20px; padding-top: 16px; border-top: 1px solid #233554; }
 .item-box { background: #0b1324; border: 1px solid #233554; border-left: 4px solid #facc15; padding: 12px; border-radius: 8px; margin-bottom: 10px; font-size: 14px; }
-.bot-box { background: #0b1324; border: 1px solid #334155; border-radius: 10px; padding: 16px; margin-top: 14px; white-space: pre-line; font-size: 14px; color: #e2e8f0; }
+.coach-box { background: #0b1324; border: 1px solid #334155; border-radius: 10px; padding: 16px; margin-top: 14px; white-space: pre-line; font-size: 14px; color: #e2e8f0; }
 .tv-link { display: inline-block; margin-top: 8px; background: #1e293b; color: #facc15; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-weight: 600; }
 .tv-link:hover { background: #334155; }
 .del-btn { float: right; background: #ef4444; color: #fff; border: none; padding: 3px 8px; border-radius: 4px; cursor: pointer; font-size: 12px; }
