@@ -76,7 +76,8 @@
         </div>
       </div>
     </section>
-<!-- 2. TRADING JOURNAL -->
+
+    <!-- 2. TRADING JOURNAL -->
     <section id="journal" class="tab-content">
       <div class="card">
         <h2 id="hJournal">Trading Journal</h2>
@@ -110,11 +111,11 @@
           <label>P/L ($) <input type="number" step="any" id="tPnl" placeholder="75.00" /></label>
         </div>
         <div class="grid-2">
-          <label>Entry / Setup TradingView Link (Before / TP & SL)
-            <input type="url" id="tEntryLink" placeholder="https://www.tradingview.com/x/entry-link..." />
+          <label>Before / Entry TradingView Screenshot Link
+            <input type="url" id="tBeforeLink" placeholder="https://www.tradingview.com/x/before..." />
           </label>
-          <label>Final / Exit TradingView Link (After Trade Closes)
-            <input type="url" id="tExitLink" placeholder="https://www.tradingview.com/x/final-link..." />
+          <label>After / Final TradingView Screenshot Link
+            <input type="url" id="tAfterLink" placeholder="https://www.tradingview.com/x/after..." />
           </label>
         </div>
         <label>Notes
@@ -127,8 +128,8 @@
         <div id="tradesList"></div>
       </div>
     </section>
- 
-<!-- 3. STRATEGY CHECKLIST -->
+
+    <!-- 3. STRATEGY CHECKLIST -->
     <section id="strategy" class="tab-content">
       <div class="card">
         <h2 id="hStrategy">Strategy Checklist</h2>
@@ -189,22 +190,12 @@
         </div>
         <button class="btn-clear" type="button" onclick="clearChecklist()">Clear checklist</button>
 
-        <h3 class="sub-title">Results (Dashboard Style)</h3>
+        <h3 class="sub-title">Results</h3>
         <div class="grid-5" id="checklistStats"></div>
       </div>
-
-      <div class="grid-2">
-        <div class="card">
-          <h3>Checklist Trade Log (Delete / Review)</h3>
-          <div id="checklistLogsList"></div>
-        </div>
-        <div class="card">
-          <h3>Strategy Calendar (Daily R & Trades)</h3>
-          <div id="strategyCalendarGrid"></div>
-        </div>
-      </div>
     </section>
-<!-- 4. STRATEGY PLAN -->
+
+    <!-- 4. STRATEGY PLAN -->
     <section id="strategyPlan" class="tab-content">
       <div class="card">
         <h2 id="hStrategyPlan">My Trading Story Strategy Plan</h2>
