@@ -120,137 +120,57 @@ function deleteItem(key, index, renderFn) {
   refreshAllViews();
 }
 
-function getChecklistLogs() {
-  return JSON.parse(localStorage.getItem('mts_checklist_logs')) || [];
+// Strategy Checklist
+function selectChoice(btn) {
+  const group = btn.getAttribute('data-group');
+  const val = btn.getAttribute('data-val');
+  document.querySelectorAll(`.choice-btn[data-group="${group}"]`).forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  choices[group] = val;
+  updateSetupBanner();
 }
 
-function setChecklistLogs(logs) {
-  localStorage.setItem('mts_checklist_logs', JSON.stringify(logs));
-}
+function updateSetupBanner() {
+  const banner = document.getElementById('setupStatusBox');
+  const validD1 = choices.d1 === 'Bullish ↑' || choices.d1 === 'Bearish ↓';
+  const validH4 = choices.h4 === 'At Support' || choices.h4 === 'At Resistance';
+  const validRange = choices.range === 'Premium' || choices.range === 'Discount';
+  const validM15 = choices.m15 === 'Yes, M15 confirmed';
 
-function syncChecklistStatsFromLogs() {
-  const logs = getChecklistLogs();
-  const stats = { total: logs.length, won: 0, lost: 0, be: 0, rSum: 0 };
-  logs.forEach(item => {
-    if (item.outcome === 'Won') {
-      stats.won += 1;
-      stats.rSum += parseFloat(item.rVal) || 0;
-    } else if (item.outcome === 'Lost') {
-      stats.lost += 1;
-      stats.rSum -= 1;
-    } else {
-      stats.be += 1;
-    }
-  });
-  localStorage.setItem('mts_checklist_stats', JSON.stringify(stats));
-}
-
-function addChecklistEntry(outcome, rVal, noteLabel) {
-  const logs = getChecklistLogs();
-  const now = new Date();
-  logs.unshift({
-    id: Date.now(),
-    date: now.toLocaleDateString(),
-    isoDate: now.toISOString().slice(0, 10),
-    d1: choices.d1 || '-',
-    h4: choices.h4 || '-',
-    range: choices.range || '-',
-    m15: choices.m15 || '-',
-    outcome,
-    rVal: parseFloat(rVal) || 0,
-    note: noteLabel || ''
-  });
-  setChecklistLogs(logs);
-  syncChecklistStatsFromLogs();
-  refreshAllViews();
+  if (validD1 && validH4 && validRange && validM15) {
+    banner.textContent = 'READY — FULL SETUP CONFIRMED';
+    banner.className = 'status-banner ready-banner';
+  } else {
+    banner.textContent = 'WAIT — NO TRADE';
+    banner.className = 'status-banner wait-banner';
+  }
 }
 
 function recordChecklistResult() {
   const out = choices.outcome || 'Won';
   const rVal = parseFloat(document.getElementById('cRewardR').value) || 0;
-  addChecklistEntry(out, rVal, 'Checklist entry');
-}
-
-function logNoSetupLoss() {
-  addChecklistEntry('Lost', -1, 'No full setup - lost');
-}
-
-function deleteChecklistLog(index) {
-  const logs = getChecklistLogs();
-  logs.splice(index, 1);
-  setChecklistLogs(logs);
-  syncChecklistStatsFromLogs();
+  const stats = JSON.parse(localStorage.getItem('mts_checklist_stats')) || { total: 0, won: 0, lost: 0, be: 0, rSum: 0 };
+  stats.total += 1;
+  if (out === 'Won') { stats.won += 1; stats.rSum += rVal; }
+  else if (out === 'Lost') { stats.lost += 1; stats.rSum -= 1; }
+  else { stats.be += 1; }
+  localStorage.setItem('mts_checklist_stats', JSON.stringify(stats));
   refreshAllViews();
 }
 
-function renderChecklistLogs() {
-  const el = document.getElementById('checklistLogsList');
-  if (!el) return;
-  const logs = getChecklistLogs();
-  el.innerHTML = logs.map((item, idx) => {
-    const rText = item.outcome === 'Won'
-      ? `+${item.rVal}R`
-      : item.outcome === 'Lost'
-        ? `-1R`
-        : `0R`;
-    return `
-      <div class="item-box">
-        <button class="del-btn" type="button" onclick="deleteChecklistLog(${idx})">Delete</button>
-        <strong>${item.date} | ${item.outcome} (${rText})</strong><br>
-        <span class="muted-sub">D1: ${item.d1} | H4: ${item.h4} | Zone: ${item.range} | M15: ${item.m15}</span>
-        ${item.note ? `<br><span class="muted-sub">${item.note}</span>` : ''}
-      </div>
-    `;
-  }).join('') || '<p class="muted-sub">No checklist trades recorded yet.</p>';
+function logNoSetupLoss() {
+  const stats = JSON.parse(localStorage.getItem('mts_checklist_stats')) || { total: 0, won: 0, lost: 0, be: 0, rSum: 0 };
+  stats.total += 1;
+  stats.lost += 1;
+  stats.rSum -= 1;
+  localStorage.setItem('mts_checklist_stats', JSON.stringify(stats));
+  refreshAllViews();
 }
 
-function renderStrategyCalendar() {
-  const el = document.getElementById('strategyCalendarGrid');
-  if (!el) return;
-  const logs = getChecklistLogs();
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = now.getMonth();
-  const firstDay = new Date(year, month, 1).getDay();
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-  const rByDay = {};
-  const countByDay = {};
-  logs.forEach(item => {
-    if (!item.isoDate) return;
-    const [y, m, d] = item.isoDate.split('-').map(Number);
-    if (y === year && m - 1 === month) {
-      const rDelta = item.outcome === 'Won' ? (parseFloat(item.rVal) || 0) : item.outcome === 'Lost' ? -1 : 0;
-      rByDay[d] = (rByDay[d] || 0) + rDelta;
-      countByDay[d] = (countByDay[d] || 0) + 1;
-    }
-  });
-
-  const monthLabel = now.toLocaleString('en-US', { month: 'long', year: 'numeric' });
-  let html = `<div class="muted-sub" style="margin-bottom:8px;">${monthLabel}</div><table class="cal-table"><thead><tr><th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th></tr></thead><tbody><tr>`;
-
-  for (let i = 0; i < firstDay; i++) html += `<td class="cal-cell"></td>`;
-
-  for (let day = 1; day <= daysInMonth; day++) {
-    const col = (firstDay + day - 1) % 7;
-    if (day > 1 && col === 0) html += `</tr><tr>`;
-    let cls = 'cal-cell';
-    let body = '';
-    if (typeof rByDay[day] === 'number') {
-      const val = rByDay[day];
-      const cnt = countByDay[day] || 1;
-      cls += val >= 0 ? ' cal-pnl-pos' : ' cal-pnl-neg';
-      body = `<div style="margin-top:4px;">${val >= 0 ? '+' : ''}${val.toFixed(1)}R<br><span style="font-size:10px;">${cnt} trade(s)</span></div>`;
-    }
-    html += `<td class="${cls}"><div class="cal-day">${day}</div>${body}</td>`;
-  }
-
-  const endCol = (firstDay + daysInMonth) % 7;
-  if (endCol > 0) {
-    for (let i = endCol; i < 7; i++) html += `<td class="cal-cell"></td>`;
-  }
-  html += `</tr></tbody></table>`;
-  el.innerHTML = html;
+function clearChecklist() {
+  Object.keys(choices).forEach(k => choices[k] = '');
+  document.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+  updateSetupBanner();
 }
 
 function renderChecklistStats() {
@@ -262,10 +182,6 @@ function renderChecklistStats() {
     <div class="stat-card"><div class="stat-label">Won</div><div class="stat-val">${s.won}</div></div>
     <div class="stat-card"><div class="stat-label">Lost</div><div class="stat-val">${s.lost}</div></div>
     <div class="stat-card"><div class="stat-label">Break even</div><div class="stat-val">${s.be}</div></div>
-  `;
-  renderChecklistLogs();
-  renderStrategyCalendar();
-}
   `;
 }
 
@@ -291,62 +207,52 @@ function renderStrategyPlans() {
     </div>
   `).join('') || '<p style="color:#94a3b8;">No strategy plan saved yet.</p>';
 }
-// Trading Journal
-function saveTrade() {
-  const entryLink = document.getElementById('tEntryLink')?.value.trim() || '';
-  const exitLink = document.getElementById('tExitLink')?.value.trim() || '';
 
+// Trading Journal (Before & After Screenshot Links)
+function saveTrade() {
+  const beforeLink = document.getElementById('tBeforeLink').value.trim();
+  const afterLink = document.getElementById('tAfterLink').value.trim();
   const trade = {
     date: new Date().toLocaleDateString(),
     isoDate: new Date().toISOString().slice(0, 10),
-    pair: document.getElementById('tPair')?.value || 'XAU/USD',
-    dir: document.getElementById('tDir')?.value || 'BUY',
-    result: document.getElementById('tResult')?.value || 'WIN',
-    entry: document.getElementById('tEntry')?.value || '',
-    exit: document.getElementById('tExit')?.value || '',
-    sl: document.getElementById('tSl')?.value || '',
-    tp: document.getElementById('tTp')?.value || '',
-    lot: document.getElementById('tLot')?.value || '',
-    pnl: parseFloat(document.getElementById('tPnl')?.value) || 0,
-    entryLink,
-    exitLink,
-    link: exitLink || entryLink,
-    notes: document.getElementById('tNotes')?.value.trim() || ''
+    pair: document.getElementById('tPair').value,
+    dir: document.getElementById('tDir').value,
+    result: document.getElementById('tResult').value,
+    entry: document.getElementById('tEntry').value,
+    exit: document.getElementById('tExit').value,
+    sl: document.getElementById('tSl').value,
+    tp: document.getElementById('tTp').value,
+    lot: document.getElementById('tLot').value,
+    pnl: parseFloat(document.getElementById('tPnl').value) || 0,
+    beforeLink,
+    afterLink,
+    link: afterLink || beforeLink,
+    notes: document.getElementById('tNotes').value.trim()
   };
-
   const trades = getData('mts_trades');
   trades.unshift(trade);
   setData('mts_trades', trades);
-
-  ['tEntry', 'tExit', 'tSl', 'tTp', 'tLot', 'tPnl', 'tEntryLink', 'tExitLink', 'tNotes'].forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.value = '';
-  });
-
+  ['tEntry', 'tExit', 'tSl', 'tTp', 'tLot', 'tPnl', 'tBeforeLink', 'tAfterLink', 'tNotes'].forEach(id => document.getElementById(id).value = '');
   renderTrades();
   refreshAllViews();
 }
 
 function renderTrades() {
-  const el = document.getElementById('tradesList');
-  if (!el) return;
-
-  el.innerHTML = getData('mts_trades').map((t, i) => {
-    const entryUrl = t.entryLink || '';
-    const exitUrl = t.exitLink || t.link || '';
+  document.getElementById('tradesList').innerHTML = getData('mts_trades').map((t, i) => {
+    const bUrl = t.beforeLink || '';
+    const aUrl = t.afterLink || t.link || '';
     return `
       <div class="item-box">
-        <button class="del-btn" type="button" onclick="deleteItem('mts_trades', ${i}, renderTrades)">Delete</button>
+        <button class="del-btn" onclick="deleteItem('mts_trades', ${i}, renderTrades)">Delete</button>
         <strong>📅 ${t.date} | ${t.pair} (${t.dir}) — ${t.result}</strong><br>
         Entry: ${t.entry || '-'} | Exit: ${t.exit || '-'} | SL: ${t.sl || '-'} | TP: ${t.tp || '-'} | Lot: ${t.lot || '-'} | P/L: $${t.pnl}
         ${t.notes ? `<br>${t.notes}` : ''}
-        ${entryUrl ? `<br><a class="tv-link" href="${entryUrl}" target="_blank" rel="noopener noreferrer">📸 Entry / Setup Link</a>` : ''}
-        ${exitUrl ? ` <a class="tv-link" href="${exitUrl}" target="_blank" rel="noopener noreferrer">🏁 Final / Exit Link</a>` : ''}
+        ${bUrl ? `<br><a class="tv-link" href="${bUrl}" target="_blank" rel="noopener noreferrer">📸 Before / Entry Screenshot</a>` : ''}
+        ${aUrl ? ` <a class="tv-link" href="${aUrl}" target="_blank" rel="noopener noreferrer">🏁 After / Final Screenshot</a>` : ''}
       </div>
     `;
   }).join('') || '<p style="color:#94a3b8;">No trades saved yet.</p>';
 }
-
 
 // Morning, Weekly, Daily Plan
 function saveSection(type) {
@@ -684,12 +590,17 @@ function renderDashboard() {
 
   renderCalendarGrid(trades, m.accountSize);
 
-  document.getElementById('dashRecentTrades').innerHTML = trades.slice(0, 3).map(t => `
-    <div class="item-box">
-      <strong>${t.date} — ${t.pair} (${t.dir}) ${t.result}</strong> | $${t.pnl}
-      ${t.link ? `<br><a class="tv-link" href="${t.link}" target="_blank" rel="noopener noreferrer">📈 View Link</a>` : ''}
-    </div>
-  `).join('') || '<p style="color:#94a3b8;">No recent trades.</p>';
+  document.getElementById('dashRecentTrades').innerHTML = trades.slice(0, 3).map(t => {
+    const bUrl = t.beforeLink || '';
+    const aUrl = t.afterLink || t.link || '';
+    return `
+      <div class="item-box">
+        <strong>${t.date} — ${t.pair} (${t.dir}) ${t.result}</strong> | $${t.pnl}
+        ${bUrl ? `<br><a class="tv-link" href="${bUrl}" target="_blank" rel="noopener noreferrer">📸 Before</a>` : ''}
+        ${aUrl ? ` <a class="tv-link" href="${aUrl}" target="_blank" rel="noopener noreferrer">🏁 After</a>` : ''}
+      </div>
+    `;
+  }).join('') || '<p style="color:#94a3b8;">No recent trades.</p>';
 
   const latestR = reviews[0];
   const latestSp = plans[0];
