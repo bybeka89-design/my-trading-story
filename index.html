@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Trading Story - Pro Trader Dashboard</title>
+  <title>My Trading Story - Pro Trader Workspace</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -32,37 +32,14 @@
   <main class="container">
     <!-- 1. DASHBOARD -->
     <section id="dashboard" class="tab-content active">
-      <div class="dash-top-grid">
-        <div class="card dash-panel">
-          <div id="dashTradeCountBox"></div>
-          <div class="dash-sub-row">
-            <div id="dashWinrateBox" class="mini-panel"></div>
-            <div id="dashAvgRatioBox" class="mini-panel"></div>
-          </div>
-          <div id="dashStreakBox" class="mini-panel mt-12"></div>
-        </div>
-
-        <div class="card dash-panel center-panel">
-          <div class="panel-title">Strategy Score Radar</div>
-          <div id="dashRadarBox"></div>
-        </div>
-
-        <div class="card dash-panel">
-          <div id="dashBalanceBox"></div>
-          <div id="dashLineChart" class="chart-box mt-12"></div>
-        </div>
+      <div class="card">
+        <h2 id="hDashboard">Dashboard Overview</h2>
+        <div class="grid-4" id="dashStats"></div>
       </div>
 
-      <div class="dash-bottom-grid">
-        <div class="card">
-          <h3 id="hPerformanceSummary">Performance Summary</h3>
-          <div id="dashPerfMetrics"></div>
-        </div>
-
-        <div class="card">
-          <h3>Trading Calendar (Daily & Weekly P/L)</h3>
-          <div id="dashCalendarGrid"></div>
-        </div>
+      <div class="card">
+        <h3>Equity & Percentage Change Line Chart</h3>
+        <div id="dashLineChart" class="chart-box"></div>
       </div>
 
       <div class="grid-2">
