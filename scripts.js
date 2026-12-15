@@ -14,7 +14,7 @@ const i18n = {
       bot: 'AI ቦት',
       settings: 'ሴቲንግ'
     },
-    hDashboard: 'የዳሽቦርድ ማጠቃለያ',
+    hPerformanceSummary: 'የፐርፎርማንስ ማጠቃለያ (Performance)',
     hRecentTrades: 'የቅርብ ጊዜ ትሬዶች',
     hLatestReview: 'የመጨረሻው ግምገማ እና ስትራቴጂ',
     hJournal: 'ትሬዲንግ ጆርናል',
@@ -49,7 +49,7 @@ const i18n = {
       bot: 'AI Bot',
       settings: 'Settings'
     },
-    hDashboard: 'Dashboard Overview',
+    hPerformanceSummary: 'Performance Summary',
     hRecentTrades: 'Recent Trades',
     hLatestReview: 'Latest Daily Review & Strategy',
     hJournal: 'Trading Journal',
@@ -120,7 +120,7 @@ function deleteItem(key, index, renderFn) {
   refreshAllViews();
 }
 
-// Strategy Checklist Selection & Evaluation
+// Strategy Checklist
 function selectChoice(btn) {
   const group = btn.getAttribute('data-group');
   const val = btn.getAttribute('data-val');
@@ -212,6 +212,7 @@ function renderStrategyPlans() {
 function saveTrade() {
   const trade = {
     date: new Date().toLocaleDateString(),
+    isoDate: new Date().toISOString().slice(0, 10),
     pair: document.getElementById('tPair').value,
     dir: document.getElementById('tDir').value,
     result: document.getElementById('tResult').value,
@@ -333,7 +334,7 @@ function renderGoalsAndReviews() {
   `).join('') || '<p style="color:#94a3b8;">No reviews saved yet.</p>';
 }
 
-// Video Studio Live Screen Recorder + Links
+// Video Studio
 async function startScreenRecord() {
   const statusEl = document.getElementById('recStatus');
   try {
@@ -344,8 +345,7 @@ async function startScreenRecord() {
     mediaRecorder.onstop = () => {
       const blob = new Blob(recordedChunks, { type: 'video/webm' });
       const url = URL.createObjectURL(blob);
-      const vid = document.getElementById('liveRecorderPreview');
-      vid.src = url;
+      document.getElementById('liveRecorderPreview').src = url;
       const a = document.createElement('a');
       a.href = url;
       a.download = `my-trading-story-${Date.now()}.webm`;
@@ -355,14 +355,12 @@ async function startScreenRecord() {
     mediaRecorder.start();
     statusEl.textContent = 'Status: Recording in progress...';
   } catch (err) {
-    statusEl.textContent = 'Status: Recording cancelled or blocked by browser permission';
+    statusEl.textContent = 'Status: Recording cancelled or blocked by browser';
   }
 }
 
 function stopScreenRecord() {
-  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
-    mediaRecorder.stop();
-  }
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
 }
 
 function saveVideoLog() {
@@ -384,25 +382,43 @@ function renderVideos() {
   `).join('') || '<p style="color:#94a3b8;">No video logs yet.</p>';
 }
 
-// Calculations for Profit Factor, Expectancy & Line Chart
+// Analytics & Metrics
 function calculateMetrics() {
   const trades = getData('mts_trades');
   const s = JSON.parse(localStorage.getItem('mts_settings')) || { accountSize: 5000, risk: 25 };
   const baseCapital = s.accountSize || 5000;
 
-  const grossProfit = trades.filter(t => (parseFloat(t.pnl) || 0) > 0).reduce((a, b) => a + parseFloat(b.pnl), 0);
-  const grossLoss = Math.abs(trades.filter(t => (parseFloat(t.pnl) || 0) < 0).reduce((a, b) => a + parseFloat(b.pnl), 0));
+  const winTrades = trades.filter(t => (parseFloat(t.pnl) || 0) > 0);
+  const lossTrades = trades.filter(t => (parseFloat(t.pnl) || 0) < 0);
+
+  const grossProfit = winTrades.reduce((a, b) => a + parseFloat(b.pnl), 0);
+  const grossLoss = Math.abs(lossTrades.reduce((a, b) => a + parseFloat(b.pnl), 0));
   const profitFactor = grossLoss > 0 ? (grossProfit / grossLoss).toFixed(2) : (grossProfit > 0 ? '∞' : '0.00');
 
+  const avgWin = winTrades.length ? grossProfit / winTrades.length : 0;
+  const avgLoss = lossTrades.length ? grossLoss / lossTrades.length : 0;
+  const avgRatio = avgLoss > 0 ? (avgWin / avgLoss).toFixed(2) : (avgWin > 0 ? '∞' : '0.00');
+
+  // Streaks (newest first in trades)
+  let winStreak = 0;
+  for (const t of trades) {
+    if (t.result === 'WIN' || (parseFloat(t.pnl) || 0) > 0) winStreak++;
+    else break;
+  }
+  let lossStreak = 0;
+  for (const t of trades) {
+    if (t.result === 'LOSS' || (parseFloat(t.pnl) || 0) < 0) lossStreak++;
+    else break;
+  }
+
   const totalTrades = trades.length;
-  const wins = trades.filter(t => t.result === 'WIN').length;
+  const wins = trades.filter(t => t.result === 'WIN' || (parseFloat(t.pnl) || 0) > 0).length;
   const winRate = totalTrades ? (wins / totalTrades) * 100 : 0;
   const netPnl = trades.reduce((a, b) => a + (parseFloat(b.pnl) || 0), 0);
   const avgTradeDollar = totalTrades ? netPnl / totalTrades : 0;
   const expectancyPct = baseCapital ? (avgTradeDollar / baseCapital) * 100 : 0;
   const netPctChange = baseCapital ? (netPnl / baseCapital) * 100 : 0;
 
-  // Build cumulative % series in chronological order
   const chrono = [...trades].reverse();
   let cum = 0;
   const pctPoints = [0];
@@ -411,15 +427,41 @@ function calculateMetrics() {
     pctPoints.push(baseCapital ? (cum / baseCapital) * 100 : 0);
   });
 
-  return { totalTrades, wins, winRate, netPnl, profitFactor, avgTradeDollar, expectancyPct, netPctChange, pctPoints, risk: s.risk || 25 };
+  return {
+    totalTrades, wins, winRate, netPnl, grossProfit, grossLoss,
+    profitFactor, avgWin, avgLoss, avgRatio, winStreak, lossStreak,
+    avgTradeDollar, expectancyPct, netPctChange, pctPoints,
+    accountSize: baseCapital, risk: s.risk || 25
+  };
 }
 
-function renderLineChart(pctPoints) {
-  const width = 640;
-  const height = 170;
-  const pad = 24;
-  const minVal = Math.min(...pctPoints, -1);
-  const maxVal = Math.max(...pctPoints, 1);
+function renderRadarChart(score) {
+  const cx = 110, cy = 105, r = 68;
+  const pts = [0, 1, 2, 3, 4].map(i => {
+    const angle = (-90 + i * 72) * (Math.PI / 180);
+    return `${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`;
+  });
+  const ratio = Math.max(0.25, Math.min(1, score / 100));
+  const innerPts = [0, 1, 2, 3, 4].map(i => {
+    const angle = (-90 + i * 72) * (Math.PI / 180);
+    return `${(cx + r * ratio * Math.cos(angle)).toFixed(1)},${(cy + r * ratio * Math.sin(angle)).toFixed(1)}`;
+  });
+
+  document.getElementById('dashRadarBox').innerHTML = `
+    <svg viewBox="0 0 220 210" style="width:210px; height:200px;">
+      <polygon points="${pts.join(' ')}" fill="none" stroke="#334155" stroke-width="1.5" />
+      <polygon points="${innerPts.join(' ')}" fill="rgba(168,85,247,0.28)" stroke="#c084fc" stroke-width="2" />
+      <text x="${cx}" y="${cy + 6}" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="800">${score}</text>
+    </svg>
+  `;
+}
+
+function renderLineChart(pctPoints, currentBalance) {
+  const width = 460;
+  const height = 140;
+  const pad = 18;
+  const minVal = Math.min(...pctPoints, -0.5);
+  const maxVal = Math.max(...pctPoints, 0.5);
   const span = maxVal - minVal || 1;
 
   const coords = pctPoints.map((val, idx) => {
@@ -431,29 +473,113 @@ function renderLineChart(pctPoints) {
   const latestPct = pctPoints[pctPoints.length - 1] || 0;
   const sign = latestPct >= 0 ? '+' : '';
 
+  document.getElementById('dashBalanceBox').innerHTML = `
+    <div class="muted-sub">Balance</div>
+    <div class="big-num">$${currentBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+    <div class="${latestPct >= 0 ? 'pos-txt' : 'neg-txt'}">Change: ${sign}${latestPct.toFixed(2)}%</div>
+  `;
+
   document.getElementById('dashLineChart').innerHTML = `
-    <div style="margin-bottom:8px; font-weight:700; color:#facc15;">Net Change: ${sign}${latestPct.toFixed(2)}%</div>
     <svg viewBox="0 0 ${width} ${height}" style="width:100%; height:auto; display:block;">
-      <line x1="${pad}" y1="${height - pad}" x2="${width - pad}" y2="${height - pad}" stroke="#334155" stroke-width="1" />
-      <polyline fill="none" stroke="#38bdf8" stroke-width="3" points="${coords.join(' ')}" />
+      <line x1="${pad}" y1="${height - pad}" x2="${width - pad}" y2="${height - pad}" stroke="#1e293b" stroke-width="1" />
+      <polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="${coords.join(' ')}" />
     </svg>
   `;
 }
 
+function renderCalendarGrid(trades, baseCapital) {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  const pnlByDay = {};
+  trades.forEach(t => {
+    if (!t.isoDate) return;
+    const [y, m, d] = t.isoDate.split('-').map(Number);
+    if (y === year && m - 1 === month) {
+      pnlByDay[d] = (pnlByDay[d] || 0) + (parseFloat(t.pnl) || 0);
+    }
+  });
+
+  const monthLabel = now.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+  let html = `<div class="muted-sub" style="margin-bottom:8px;">${monthLabel}</div><table class="cal-table"><thead><tr><th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th></tr></thead><tbody><tr>`;
+
+  for (let i = 0; i < firstDay; i++) {
+    html += `<td class="cal-cell"></td>`;
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const col = (firstDay + day - 1) % 7;
+    if (day > 1 && col === 0) html += `</tr><tr>`;
+    const val = pnlByDay[day];
+    let cls = 'cal-cell';
+    let body = '';
+    if (typeof val === 'number') {
+      const pct = baseCapital ? (val / baseCapital) * 100 : 0;
+      cls += val >= 0 ? ' cal-pnl-pos' : ' cal-pnl-neg';
+      body = `<div style="margin-top:4px;">${val >= 0 ? '+' : ''}$${val.toFixed(0)}<br><span style="font-size:10px;">${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%</span></div>`;
+    }
+    html += `<td class="${cls}"><div class="cal-day">${day}</div>${body}</td>`;
+  }
+
+  const endCol = (firstDay + daysInMonth) % 7;
+  if (endCol > 0) {
+    for (let i = endCol; i < 7; i++) html += `<td class="cal-cell"></td>`;
+  }
+  html += `</tr></tbody></table>`;
+  document.getElementById('dashCalendarGrid').innerHTML = html;
+}
+
 function renderDashboard() {
   const m = calculateMetrics();
+  const trades = getData('mts_trades');
   const reviews = getData('mts_reviews');
   const plans = getData('mts_strategy_plans');
-  const trades = getData('mts_trades');
+  const currentBalance = m.accountSize + m.netPnl;
 
-  document.getElementById('dashStats').innerHTML = `
-    <div class="stat-card"><div class="stat-label">Total Trades</div><div class="stat-val">${m.totalTrades}</div></div>
-    <div class="stat-card"><div class="stat-label">Win Rate</div><div class="stat-val">${m.winRate.toFixed(1)}%</div></div>
-    <div class="stat-card"><div class="stat-label">Profit Factor</div><div class="stat-val">${m.profitFactor}</div></div>
-    <div class="stat-card"><div class="stat-label">Net P/L ($)</div><div class="stat-val">$${m.netPnl.toFixed(2)}</div></div>
+  document.getElementById('dashTradeCountBox').innerHTML = `
+    <div class="big-num">${m.totalTrades}</div>
+    <div class="muted-sub">Trade Count</div>
   `;
 
-  renderLineChart(m.pctPoints);
+  const winBarPct = Math.min(100, Math.max(0, m.winRate));
+  document.getElementById('dashWinrateBox').innerHTML = `
+    <div class="big-num" style="font-size:20px;">${m.winRate.toFixed(1)}%</div>
+    <div class="muted-sub">Winrate</div>
+    <div class="bar-track"><div class="bar-blue" style="width:${winBarPct}%"></div><div class="bar-red" style="width:${100 - winBarPct}%"></div></div>
+  `;
+
+  const ratioNum = parseFloat(m.avgRatio) || 1;
+  const blueSplit = Math.min(80, Math.max(20, (ratioNum / (ratioNum + 1)) * 100));
+  document.getElementById('dashAvgRatioBox').innerHTML = `
+    <div class="big-num" style="font-size:20px;">${m.avgRatio}</div>
+    <div class="muted-sub">Avg Win / Avg Loss</div>
+    <div class="bar-track"><div class="bar-blue" style="width:${blueSplit}%"></div><div class="bar-red" style="width:${100 - blueSplit}%"></div></div>
+  `;
+
+  document.getElementById('dashStreakBox').innerHTML = `
+    <div class="muted-sub" style="margin-bottom:6px; font-weight:700;">Winstreak</div>
+    <div style="display:flex; justify-content:space-between; font-size:13px;">
+      <span>🔥 Win Streak: <strong>${m.winStreak}</strong></span>
+      <span>💧 Loss Streak: <strong>${m.lossStreak}</strong></span>
+    </div>
+  `;
+
+  const radarScore = Math.min(100, Math.max(20, Math.round(m.winRate * 0.6 + (parseFloat(m.profitFactor) || 1) * 15)));
+  renderRadarChart(radarScore);
+  renderLineChart(m.pctPoints, currentBalance);
+
+  document.getElementById('dashPerfMetrics').innerHTML = `
+    <div class="perf-row"><span>Net P/L</span><span class="${m.netPnl >= 0 ? 'pos-txt' : 'neg-txt'}">${m.netPnl >= 0 ? '+' : ''}$${m.netPnl.toFixed(2)}</span></div>
+    <div class="perf-row"><span>Profit Factor</span><strong>${m.profitFactor}</strong></div>
+    <div class="perf-row"><span>Expectancy ($)</span><strong>$${m.avgTradeDollar.toFixed(2)}</strong></div>
+    <div class="perf-row"><span>Expectancy (%)</span><strong>${m.expectancyPct.toFixed(2)}%</strong></div>
+    <div class="perf-row"><span>Gross Profit / Loss</span><span>+$${m.grossProfit.toFixed(2)} / -$${m.grossLoss.toFixed(2)}</span></div>
+  `;
+
+  renderCalendarGrid(trades, m.accountSize);
 
   document.getElementById('dashRecentTrades').innerHTML = trades.slice(0, 3).map(t => `
     <div class="item-box">
@@ -488,12 +614,12 @@ function renderPerformance() {
     : 'Consistency Status: Needs tighter setup discipline';
 
   document.getElementById('perfStrategyBox').textContent =
-    `${consistencyLabel}\nRisk per trade target: $${m.risk} | Strategy Checklist Win Rate: ${stratWr}% (${cStats.won}W / ${cStats.lost}L / ${cStats.be}BE) | Net R: ${cStats.rSum.toFixed(2)}R`;
+    `${consistencyLabel}\nRisk per trade target: $${m.risk} | Avg Win: $${m.avgWin.toFixed(2)} | Avg Loss: $${m.avgLoss.toFixed(2)}\nStrategy Checklist Win Rate: ${stratWr}% (${cStats.won}W / ${cStats.lost}L / ${cStats.be}BE) | Net R: ${cStats.rSum.toFixed(2)}R`;
 
   const pairs = ['XAU/USD', 'EUR/USD', 'DXY', 'GBP/USD'];
   document.getElementById('perfByPair').innerHTML = pairs.map(pair => {
     const pTrades = trades.filter(t => t.pair === pair);
-    const pWins = pTrades.filter(t => t.result === 'WIN').length;
+    const pWins = pTrades.filter(t => t.result === 'WIN' || (parseFloat(t.pnl) || 0) > 0).length;
     const pPnl = pTrades.reduce((s, t) => s + (parseFloat(t.pnl) || 0), 0);
     return `<div class="item-box"><strong>${pair}</strong> — Trades: ${pTrades.length} | Wins: ${pWins} | P/L: $${pPnl.toFixed(2)}</div>`;
   }).join('');
