@@ -1,140 +1,734 @@
-'use strict';
-const KEY='mts_v1',$=s=>document.querySelector(s);
-const def=()=>({lang:'en',set:{title:'My Trading Story',dep:1000,risk:10},trades:[],checks:[],cash:[],logs:{morning:[],weekly:[],plan:[],strategy:[],goals:[],review:[],links:[]}});
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d){const b=def();return{...b,...d,set:{...b.set,...d.set},logs:{...b.logs,...d.logs}}}}catch(e){}return def()}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-let S=load(),tab='dashboard',cl={s1:null,s2:null,s3:null,s4:null,reward:'2',out:null},cm=new Date(),rec=null,chunks=[],recUrl=null,recOn=false;
-const T={
-dashboard:['Dashboard','ዳሽቦርድ'],journal:['Trading Journal','የንግድ ማስታወሻ'],checklist:['Strategy Checklist','የስትራቴጂ ቼክሊስት'],strategy:['Strategy Plan','የስትራቴጂ ዕቅድ'],morning:['Morning Analysis','የጠዋት ትንተና'],weekly:['Weekly Analysis','ሳምንታዊ ትንተና'],plan:['Daily Plan','የቀን ዕቅድ'],goals:['Goals & Review','ግቦች እና ግምገማ'],video:['Video Studio','ቪዲዮ ስቱዲዮ'],performance:['Performance','አፈጻጸም'],bot:['AI Bot','AI ቦት'],settings:['Settings','ቅንብሮች'],
-stitle:['My Trading Story Strategy Plan','የ«My Trading Story» የስትራቴጂ ዕቅድ'],hg:['Morning Goals','የጠዋት ግቦች'],hr:['End-of-Day Review','የቀኑ መጨረሻ ግምገማ'],hl:['Saved Video / TradingView Links','የተቀመጡ ቪዲዮ / TradingView ሊንኮች'],
-trades:['Trades','ንግዶች'],winrate:['Win Rate','የማሸነፍ ምጣኔ'],pf:['Profit Factor','የትርፍ ሁኔታ'],avgwl:['Avg Win / Avg Loss','አማካይ ድል / ኪሳራ'],streak:['Win / Loss Streak','ተከታታይ ድል / ኪሳራ'],radar:['Strategy Score Radar','የስትራቴጂ ውጤት'],balance:['Balance','ቀሪ ሂሳብ'],cal:['Monthly Calendar','ወርሃዊ ካላንደር'],disc:['Discipline','ዲሲፕሊን'],
-date:['Date','ቀን'],instr:['Instrument','ገንዘብ ጥንድ'],dir:['Direction','አቅጣጫ'],res:['Result','ውጤት'],entry:['Entry Price','መግቢያ ዋጋ'],exit:['Exit Price','መውጫ ዋጋ'],sl:['Stop Loss (SL)','ስቶፕ ሎስ'],tp:['Take Profit (TP)','ቴክ ፕሮፊት'],lot:['Lot Size','ሎት'],pl:['P/L ($)','ትርፍ/ኪሳራ ($)'],link:['TradingView / Video Link','የTradingView / ቪዲዮ ሊንክ'],notes:['Notes','ማስታወሻ'],bias:['Bias','አቅጣጫ ግምት'],risk:['Risk ($)','ተጋላጭነት ($)'],
-sname:['Strategy Name','የስትራቴጂ ስም'],sdesc:['Strategy Description & Consistency Notes','የስትራቴጂ መግለጫ እና የወጥነት ማስታወሻ'],goalstxt:['Goals for today','የዛሬ ግቦች'],maxtr:['Max trades today','የዛሬ ከፍተኛ ንግድ'],followed:['Followed my plan?','ዕቅዴን ተከትያለሁ?'],overtraded:['Overtraded?','ከመጠን በላይ ነግጃለሁ?'],emotion:['Emotion','ስሜት'],lesson:['Lesson learned','የተማርኩት'],vtitle:['Title','ርዕስ'],ctype:['Type','ዓይነት'],amt:['Amount ($)','መጠን ($)'],
-Bullish:['Bullish','ወደ ላይ'],Bearish:['Bearish','ወደ ታች'],Neutral:['Neutral','ገለልተኛ'],YES:['YES','አዎ'],NO:['NO','አይ'],Calm:['Calm','ረጋ ያለ'],Anxious:['Anxious','ጭንቀት'],Greedy:['Greedy','ስግብግብ'],Fearful:['Fearful','ፍርሃት'],Disciplined:['Disciplined','ዲሲፕሊን ያለው'],Deposit:['Deposit','ገቢ'],Withdrawal:['Withdrawal','ወጪ'],
-save:['Save','አስቀምጥ'],del:['Delete','ሰርዝ'],empty:['Nothing saved yet. Fill the form above.','ገና ምንም አልተቀመጠም።'],history:['History','ታሪክ'],saved:['Saved','ተቀምጧል'],fill:['Please fill in at least one field','እባክዎ ቢያንስ አንድ መስክ ይሙሉ'],
-ready:['READY','ዝግጁ'],wait:['WAIT — NO TRADE','ጠብቅ — አትገበያይ'],reward:['Reward if this trade wins (R)','ንግዱ ቢያሸንፍ ሽልማት (R)'],outcome:['Outcome','ውጤት'],won:['Won','አሸንፌያለሁ'],lost:['Lost','ተሸንፌያለሁ'],be:['Break even','ሚዛን'],record:['Record Result','ውጤት መዝግብ'],nosetup:['I entered without a full setup and lost','ሙሉ ዝግጅት ሳይኖረኝ ገብቼ ተሸነፍኩ'],clear:['Clear checklist','ቼክሊስት አጽዳ'],results:['Results','ውጤቶች'],total:['Total trades','ጠቅላላ ንግዶች'],pick:['Pick an outcome first','መጀመሪያ ውጤት ይምረጡ'],
-startrec:['● Start recording','● ቀረጻ ጀምር'],stoprec:['■ Stop','■ አቁም'],dl:['Download','አውርድ'],recerr:['Screen recording is not available or was cancelled','ቀረጻ አልተቻለም ወይም ተሰርዟል'],recing:['Recording…','በመቀረጽ ላይ…'],
-expd:['Expectancy ($)','ተጠባቂ ትርፍ ($)'],expp:['Expectancy (%)','ተጠባቂ ትርፍ (%)'],avgpl:['Average P/L','አማካይ ትርፍ/ኪሳራ'],cons:['Strategy Consistency','የስትራቴጂ ወጥነት'],consy:['Consistent — you follow your checklist','ወጥ — ቼክሊስትዎን ይከተላሉ'],consn:['Inconsistent — trades without a full setup','ወጥነት የለም — ያለ ሙሉ ዝግጅት ንግድ'],cons0:['No checklist data yet','የቼክሊስት መረጃ የለም'],bypair:['Breakdown by pair','በጥንድ'],net:['Net P/L','የተጣራ'],
-wtitle:['Workspace Title','የስራ ቦታ ርዕስ'],dep:['Account Size / Initial Deposit ($)','የሂሳብ መጠን / የመጀመሪያ ገቢ ($)'],drisk:['Default Risk Per Trade ($)','ነባሪ ተጋላጭነት በንግድ ($)'],cash:['Deposits & Withdrawals','ገቢ እና ወጪ'],est:['Estimated current balance','የተገመተ ቀሪ ሂሳብ'],reset:['Reset All Data','ሁሉንም ዳታ አጥፋ'],rsure:['Delete ALL data? This cannot be undone.','ሁሉም ዳታ ይጥፋ? መመለስ አይቻልም።'],
-b0:['No data yet. Log trades, record checklist results and write daily reviews, then the bot will analyze them.','ገና መረጃ የለም። ንግድ ይመዝግቡ፣ ቼክሊስት እና ግምገማ ይሙሉ።'],
-b1:['Win rate is low ({0}%). Trade only A+ setups and skip anything without full checklist confirmation.','የማሸነፍ ምጣኔ ዝቅተኛ ነው ({0}%)። ሙሉ ቼክሊስት ያላቸውን ብቻ ይገበያዩ።'],b2:['Win rate is strong ({0}%). Keep repeating the same process.','የማሸነፍ ምጣኔ ጥሩ ነው ({0}%)። ሂደቱን ይድገሙ።'],b3:['Win rate is {0}%. Fine if your winners are larger than your losers; check the R:R.','የማሸነፍ ምጣኔ {0}% ነው። አሸናፊዎች ከተሸናፊዎች ከበለጡ ችግር የለም።'],
-b4:['Profit factor is {0} (below 1): you lose more than you win. Cut losers faster or aim for bigger targets.','የትርፍ ሁኔታ {0} (ከ1 በታች)። ኪሳራ ከትርፍ ይበልጣል።'],b5:['Profit factor is {0}. Your edge is positive.','የትርፍ ሁኔታ {0}። ጥቅምዎ አዎንታዊ ነው።'],
-b6:['Average loss ($ {0}) is above your default risk ($ {1}). You may be moving or ignoring stop losses.','አማካይ ኪሳራ ($ {0}) ከነባሪ ተጋላጭነት ($ {1}) ይበልጣል። ስቶፕ ሎስ እየተነኩ ሊሆን ይችላል።'],b7:['Best pair: {0} (net $ {1}). Focus more here.','ምርጥ ጥንድ፦ {0} (ትርፍ $ {1})። እዚህ ያተኩሩ።'],b8:['Weakest pair: {0} (net $ {1}). Reduce size or pause it.','ደካማ ጥንድ፦ {0} (ኪሳራ $ {1})። ይቀንሱ ወይም ያቁሙ።'],b9:['You had a {0}-trade losing streak. After 3 losses, stop for the day.','{0} ተከታታይ ኪሳራ ነበር። ከ3 ኪሳራ በኋላ ለዛሬ ያቁሙ።'],
-b10:['Average planned reward:risk is {0}R. Aim for at least 1.5R.','አማካይ የታቀደ ሽልማት፡ተጋላጭነት {0}R ነው። ቢያንስ 1.5R ይፈልጉ።'],b11:['Only {0}% of checklist records were READY. Wait for all 4 steps.','የቼክሊስት ዝግጁ {0}% ብቻ ነው። 4ቱንም ደረጃዎች ይጠብቁ።'],b12:['You entered without a setup {0} time(s). Each one breaks consistency.','ያለ ዝግጅት {0} ጊዜ ገብተዋል። ወጥነትን ያበላሻል።'],b13:['You did not follow your plan in {0} review(s). Write the plan before the session.','ዕቅድ ያልተከተሉበት {0} ግምገማ አለ።'],b14:['You marked overtrading in {0} review(s). Set a max trades limit.','ከመጠን በላይ መገበያየት {0} ጊዜ። ገደብ ያስቀምጡ።'],b15:['No red flags found. Keep journaling.','ምንም ስጋት አልተገኘም። መመዝገብዎን ይቀጥሉ።']};
-const p=a=>a[S.lang==='am'?1:0],t=(k,...a)=>{let s=T[k]?p(T[k]):k;a.forEach((v,i)=>s=s.replace('{'+i+'}',v));return s},L=v=>T[v]?t(v):v;
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const url=u=>/^https?:\/\//i.test(u)?u:'https://'+u,pad=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
-const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7),f2=n=>(+n).toFixed(2),cls=n=>n>=0?'pos':'neg';
-function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('show'),1800)}
-const I=['XAU/USD','EUR/USD','DXY','GBP/USD'];
-const F={
-journal:[['date','date'],['instr','select',I],['dir','select',['BUY','SELL']],['res','select',['WIN','LOSS','BE']],['entry','number'],['exit','number'],['sl','number'],['tp','number'],['lot','number'],['pl','number'],['link','url'],['notes','textarea']],
-strategy:[['date','date'],['sname','text'],['sdesc','textarea']],
-morning:[['date','date'],['instr','select',I],['bias','select',['Bullish','Bearish','Neutral']],['link','url'],['notes','textarea']],
-weekly:[['date','date'],['instr','select',I],['bias','select',['Bullish','Bearish','Neutral']],['link','url'],['notes','textarea']],
-plan:[['date','date'],['instr','select',I],['dir','select',['BUY','SELL']],['entry','number'],['risk','number'],['link','url'],['notes','textarea']],
-goals:[['date','date'],['goalstxt','textarea'],['maxtr','number']],
-review:[['date','date'],['followed','select',['YES','NO']],['overtraded','select',['NO','YES']],['emotion','select',['Calm','Disciplined','Anxious','Greedy','Fearful']],['lesson','textarea']],
-links:[['date','date'],['vtitle','text'],['link','url']],
-cash:[['date','date'],['ctype','select',['Deposit','Withdrawal']],['amt','number'],['notes','text']]};
-const arr=k=>k==='journal'?S.trades:k==='cash'?S.cash:S.logs[k];
-function form(k){return `<form class="card" id="form-${k}" data-form="${k}"><div class="fg">${F[k].map(([n,ty,o])=>{const id=k+'-'+n;let c;
-if(ty==='select')c=`<select id="${id}" name="${n}">${o.map(v=>`<option value="${v}">${esc(L(v))}</option>`).join('')}</select>`;
-else if(ty==='textarea')c=`<textarea id="${id}" name="${n}" rows="3"></textarea>`;
-else c=`<input id="${id}" name="${n}" type="${ty}"${ty==='number'?' step="any"':''}${ty==='date'?` value="${today()}"`:''}${ty==='url'?' placeholder="https://"':''}>`;
-return `<label class="${ty==='textarea'?'w':''}">${t(n)}${c}</label>`}).join('')}</div><button class="btn p" type="submit">${t('save')}</button></form>`}
-function list(k){const a=arr(k);return `<div class="card">${a.length?[...a].reverse().map(e=>`<div class="item"><div class="ih"><b>${esc(e.date||'')}</b><button type="button" class="btn d" data-act="del" data-k="${k}" data-id="${e.id}">${t('del')}</button></div>${F[k].filter(([n])=>n!=='date'&&e[n]!==''&&e[n]!=null).map(([n])=>`<div><span class="m">${t(n)}:</span> ${n==='link'?`<a href="${esc(url(e[n]))}" target="_blank" rel="noopener noreferrer">${esc(e[n])}</a>`:n==='pl'?`<b class="${cls(e[n])}">${f2(e[n])}</b>`:esc(L(e[n]))}</div>`).join('')}</div>`).join(''):`<p class="m">${t('empty')}</p>`}</div>`}
-const sec=(k,h)=>`<h2>${h}</h2>${form(k)}<h3>${t('history')}</h3>${list(k)}`;
-const sorted=()=>[...S.trades].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
-function stats(){const a=S.trades,w=a.filter(x=>x.res==='WIN'),l=a.filter(x=>x.res==='LOSS'),sm=q=>q.reduce((s,x)=>s+(+x.pl||0),0),gw=sm(w),gl=Math.abs(sm(l)),n=a.length;
-return{n,w:w.length,l:l.length,be:n-w.length-l.length,wr:n?w.length/n*100:0,pf:gl?gw/gl:(gw?Infinity:0),aw:w.length?gw/w.length:0,al:l.length?gl/l.length:0,net:sm(a),avg:n?sm(a)/n:0}}
-function streaks(){let cw=0,cl_=0,mw=0,ml=0;sorted().forEach(x=>{if(x.res==='WIN'){cw++;cl_=0}else if(x.res==='LOSS'){cl_++;cw=0}else{cw=0;cl_=0}mw=Math.max(mw,cw);ml=Math.max(ml,cl_)});return{w:mw,l:ml}}
-const cashNet=()=>S.cash.reduce((s,x)=>s+(x.ctype==='Withdrawal'?-1:1)*(+x.amt||0),0),bal=()=>(+S.set.dep||0)+cashNet()+stats().net;
-function radar(){const c=S.checks,r=S.logs.review,pc=(q,f)=>q.length?q.filter(f).length/q.length*100:0,ok=(x,k)=>typeof x[k]==='number'&&(k==='s4'?x[k]===0:x[k]<2);
-const v=['s1','s2','s3','s4'].map(k=>pc(c,x=>ok(x,k))).concat(pc(r,x=>x.followed==='YES')),lb=['D1','H4','Box','M15',t('disc')],pt=(i,val)=>{const a=(-90+i*72)*Math.PI/180;return[(100+val*Math.cos(a)).toFixed(1),(100+val*Math.sin(a)).toFixed(1)]},poly=r_=>[0,1,2,3,4].map(i=>pt(i,r_).join(',')).join(' ');
-return `<svg viewBox="0 0 200 200" role="img"><polygon points="${poly(70)}" fill="none" stroke="#2a3746"/><polygon points="${poly(35)}" fill="none" stroke="#2a3746"/>${[0,1,2,3,4].map(i=>`<line x1="100" y1="100" x2="${pt(i,70)[0]}" y2="${pt(i,70)[1]}" stroke="#2a3746"/><text x="${pt(i,88)[0]}" y="${pt(i,88)[1]}" fill="#8fa0b5" font-size="9" text-anchor="middle">${lb[i]}</text>`).join('')}<polygon points="${v.map((x,i)=>pt(i,x*.7).join(',')).join(' ')}" fill="rgba(242,177,52,.35)" stroke="#f2b134" stroke-width="2"/></svg>`}
-function line(){const d=+S.set.dep||0;let v=d+cashNet();const pts=[v];sorted().forEach(x=>pts.push(v+=+x.pl||0));if(pts.length<2)pts.push(pts[0]);
-const mn=Math.min(...pts),mx=Math.max(...pts),xy=pts.map((y,i)=>[10+i/(pts.length-1)*280,110-(y-mn)/((mx-mn)||1)*100]);
-return `<svg viewBox="0 0 300 130" role="img"><polyline points="${xy.map(q=>q.map(z=>z.toFixed(1)).join(',')).join(' ')}" fill="none" stroke="#f2b134" stroke-width="2"/>${xy.map(q=>`<circle cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="2.5" fill="#f2b134"/>`).join('')}<text x="4" y="10" fill="#8fa0b5" font-size="8">$${f2(mx)}</text><text x="4" y="128" fill="#8fa0b5" font-size="8">$${f2(mn)}</text></svg>`}
-function calendar(){const y=cm.getFullYear(),m=cm.getMonth(),first=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate(),dep=+S.set.dep||0,wd=S.lang==='am'?['እሑ','ሰኞ','ማክ','ረቡ','ሐሙ','ዓር','ቅዳ']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-let h=`<div class="ch"><button type="button" class="btn" data-act="cal" data-d="-1">◀</button><h3>${t('cal')}: ${cm.toLocaleDateString(S.lang==='am'?'am-ET':'en-US',{month:'long',year:'numeric'})}</h3><button type="button" class="btn" data-act="cal" data-d="1">▶</button></div><div class="cal">${wd.map(x=>`<div class="h">${x}</div>`).join('')}`;
-for(let i=0;i<first;i++)h+='<div></div>';
-for(let d=1;d<=n;d++){const k=y+'-'+pad(m+1)+'-'+pad(d),ts=S.trades.filter(x=>x.date===k),s=ts.reduce((a,x)=>a+(+x.pl||0),0);
-h+=`<div class="d ${ts.length?cls(s):''}"><b>${d}</b>${ts.length?`$${f2(s)}<br>${dep?f2(s/dep*100):'0.00'}%`:''}</div>`}
-return h+'</div>'}
-const card=(k,v)=>`<div class="card"><div class="m">${t(k)}</div><div class="big">${v}</div></div>`;
-function byPair(){const o={};S.trades.forEach(x=>{const q=o[x.instr]=o[x.instr]||{n:0,w:0,net:0};q.n++;if(x.res==='WIN')q.w++;q.net+=+x.pl||0});return o}
-const readyNow=()=>cl.s1!=null&&cl.s1<2&&cl.s2!=null&&cl.s2<2&&cl.s3!=null&&cl.s3<2&&cl.s4===0;
-const STEPS=[{k:'s1',q:['1. D1 bias is clear','1. የD1 አቅጣጫ ግልጽ ነው'],o:[['Bullish ↑','ወደ ላይ ↑'],['Bearish ↓','ወደ ታች ↓'],['D1 bias is not selected','D1 አቅጣጫ አልተመረጠም']]},
-{k:'s2',q:['2. H4 is at Support or Resistance','2. H4 ድጋፍ ወይም ተቃውሞ ላይ ነው'],o:[['At Support','ድጋፍ ላይ'],['At Resistance','ተቃውሞ ላይ'],['H4 is not marked at Support or Resistance','H4 በድጋፍ ወይም ተቃውሞ ላይ አልተመረጠም']]},
-{k:'s3',q:['3. Range Box: price is in the zone before entry','3. ሬንጅ ቦክስ፦ ዋጋ ከመግባት በፊት በዞኑ ውስጥ ነው'],o:[['Premium','ፕሪሚየም'],['Discount','ዲስካውንት'],['Price is not in the Premium or Discount zone of the Range Box','ዋጋ በሬንጅ ቦክስ ፕሪሚየም ወይም ዲስካውንት ዞን ውስጥ አይደለም']]},
-{k:'s4',q:['4. M15 confirmation (BOS / MSS)','4. M15 ማረጋገጫ (BOS / MSS)'],o:[['Yes, M15 confirmed','አዎ፣ M15 ተረጋግጧል'],['M15 confirmation (BOS / MSS) has not appeared','M15 ማረጋገጫ (BOS / MSS) አልታየም']]}];
-const OUTS=[['won','ok'],['lost','no'],['be','n']];
-function insights(){const s=stats(),st=streaks(),c=S.checks,r=S.logs.review,o=[];
-if(!s.n&&!c.length&&!r.length)return[t('b0')];
-if(s.n){o.push(s.wr<40?t('b1',s.wr.toFixed(0)):s.wr>=55?t('b2',s.wr.toFixed(0)):t('b3',s.wr.toFixed(0)));
-o.push(s.pf<1?t('b4',f2(s.pf)):t('b5',isFinite(s.pf)?f2(s.pf):'∞'));
-if(s.al>(+S.set.risk||0)*1.3&&S.set.risk>0)o.push(t('b6',f2(s.al),f2(S.set.risk)));
-const bp=Object.entries(byPair()).sort((a,b)=>b[1].net-a[1].net);if(bp.length){o.push(t('b7',bp[0][0],f2(bp[0][1].net)));const w=bp[bp.length-1];if(bp.length>1&&w[1].net<0)o.push(t('b8',w[0],f2(w[1].net)))}
-if(st.l>=3)o.push(t('b9',st.l));
-const rr=S.trades.filter(x=>x.entry!==''&&x.sl!==''&&x.tp!==''&&Math.abs(x.entry-x.sl)>0).map(x=>Math.abs(x.tp-x.entry)/Math.abs(x.entry-x.sl));
-if(rr.length){const a=rr.reduce((q,z)=>q+z,0)/rr.length;if(a<1.5)o.push(t('b10',f2(a)))}}
-if(c.length){const rp=c.filter(x=>x.ready).length/c.length*100;if(rp<80)o.push(t('b11',rp.toFixed(0)));const ns=c.filter(x=>x.nosetup).length;if(ns)o.push(t('b12',ns))}
-const nf=r.filter(x=>x.followed==='NO').length,ot=r.filter(x=>x.overtraded==='YES').length;if(nf)o.push(t('b13',nf));if(ot)o.push(t('b14',ot));
-if(!o.length)o.push(t('b15'));return o}
-const VIEWS={
-dashboard(){const s=stats(),st=streaks(),b=bal(),d=+S.set.dep||0,pc=d?(b-d)/d*100:0,tot=s.aw+s.al;
-return `<div class="grid4">${card('trades',s.n)}${card('winrate',s.wr.toFixed(1)+'%')}${card('pf',isFinite(s.pf)?f2(s.pf):'∞')}${card('streak',st.w+' / '+st.l)}</div>
-<div class="card"><h3>${t('avgwl')}</h3><div class="bar"><i class="g" style="width:${tot?s.aw/tot*100:50}%"></i><i class="r" style="width:${tot?s.al/tot*100:50}%"></i></div><p class="m">$${f2(s.aw)} / $${f2(s.al)} (${s.al?f2(s.aw/s.al):'—'})</p></div>
-<div class="two"><div class="card"><h3>${t('radar')}</h3>${radar()}</div><div class="card"><h3>${t('balance')}: $${f2(b)} <span class="${cls(pc)}">${pc>=0?'+':''}${f2(pc)}%</span></h3>${line()}</div></div><div class="card">${calendar()}</div>`},
-journal:()=>sec('journal',t('journal')),
-checklist(){const c=S.checks,cnt=o=>c.filter(x=>x.out===o).length,n=c.length,r=readyNow();
-return `<div class="card"><h2>${t('checklist')}</h2>${STEPS.map(s=>`<div class="step"><h3>${p(s.q)}</h3><div class="opts">${s.o.map((o,i)=>`<button type="button" class="opt${cl[s.k]===i?' on '+((s.k==='s4'?i===0:i<2)?'ok':'no'):''}" data-act="opt" data-k="${s.k}" data-i="${i}">${p(o)}</button>`).join('')}</div></div>`).join('')}
-<div id="status" class="status ${r?'ready':'wait'}">${r?t('ready'):t('wait')}</div>
-<div class="fg"><label>${t('reward')}<input id="cl-reward" type="number" step="any" value="${esc(cl.reward)}"></label></div>
-<h3>${t('outcome')}</h3><div class="opts">${OUTS.map(([o,c_])=>`<button type="button" class="opt${cl.out===o?' on '+c_:''}" data-act="out" data-o="${o}">${t(o)}</button>`).join('')}</div>
-<div class="row"><button type="button" class="btn p" data-act="record">${t('record')}</button><button type="button" class="btn" data-act="nosetup">${t('nosetup')}</button><button type="button" class="btn" data-act="clear">${t('clear')}</button></div></div>
-<div class="card"><h3>${t('results')}</h3><div class="grid4">${card('total',n)}${card('winrate',(n?cnt('won')/n*100:0).toFixed(1)+'%')}${card('won',cnt('won'))}${card('lost',cnt('lost'))}${card('be',cnt('be'))}</div></div>`},
-strategy:()=>sec('strategy',t('stitle')),morning:()=>sec('morning',t('morning')),weekly:()=>sec('weekly',t('weekly')),plan:()=>sec('plan',t('plan')),
-goals:()=>sec('goals',t('hg'))+sec('review',t('hr')),
-video(){const ok=navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia&&window.MediaRecorder;
-return `<h2>${t('video')}</h2><div class="card"><div class="row"><button type="button" class="btn p" id="rec-start" data-act="rstart"${recOn||!ok?' disabled':''}>${t('startrec')}</button><button type="button" class="btn" id="rec-stop" data-act="rstop"${recOn?'':' disabled'}>${t('stoprec')}</button>${recUrl?`<a class="btn" id="rec-dl" href="${recUrl}" download="trading-session-${today()}.webm">${t('dl')}</a>`:''}</div>${recOn?`<p class="neg">${t('recing')}</p>`:''}${recUrl?`<video id="rec-video" controls src="${recUrl}"></video>`:''}</div><h2>${t('hl')}</h2>${form('links')}${list('links')}`},
-performance(){const s=stats(),c=S.checks,d=+S.set.dep||0,bp=byPair(),exp=s.n?s.w/s.n*s.aw-s.l/s.n*s.al:0,rp=c.length?c.filter(x=>x.ready).length/c.length:0,okc=c.length&&rp>=.8&&!c.some(x=>x.nosetup);
-return `<h2>${t('performance')}</h2><div class="grid4">${card('winrate',s.wr.toFixed(1)+'%')}${card('expd',f2(exp))}${card('expp',d?f2(exp/d*100)+'%':'—')}${card('avgpl',f2(s.avg))}</div>
-<div class="card"><h3>${t('cons')}</h3><b class="${!c.length?'m':okc?'pos':'neg'}">${!c.length?t('cons0'):okc?t('consy'):t('consn')}</b></div>
-<div class="card"><h3>${t('bypair')}</h3>${Object.keys(bp).length?`<table><tr><th>${t('instr')}</th><th>${t('trades')}</th><th>${t('winrate')}</th><th>${t('net')}</th></tr>${Object.entries(bp).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.n}</td><td>${(v.w/v.n*100).toFixed(0)}%</td><td class="${cls(v.net)}">${f2(v.net)}</td></tr>`).join('')}</table>`:`<p class="m">${t('empty')}</p>`}</div>`},
-bot:()=>`<h2>🤖 ${t('bot')}</h2><div class="card"><ul class="ins">${insights().map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`,
-settings(){return `<h2>${t('settings')}</h2><form class="card" id="form-set" data-form="set"><div class="fg"><label>${t('wtitle')}<input name="wtitle" id="set-title" value="${esc(S.set.title)}"></label><label>${t('dep')}<input name="dep" id="set-dep" type="number" step="any" value="${esc(S.set.dep)}"></label><label>${t('drisk')}<input name="risk" id="set-risk" type="number" step="any" value="${esc(S.set.risk)}"></label></div><button class="btn p" type="submit">${t('save')}</button></form>
-<h3>${t('cash')}</h3>${form('cash')}<div class="card"><b>${t('est')}: <span class="${cls(bal()-(+S.set.dep||0))}">$${f2(bal())}</span></b></div>${list('cash')}
-<button type="button" class="btn d" id="reset-all" data-act="reset">${t('reset')}</button>`}};
-function render(){document.title=S.set.title;$('#title').textContent=S.set.title;document.documentElement.lang=S.lang;
-document.querySelectorAll('#nav [data-tab]').forEach(b=>{b.classList.toggle('on',b.dataset.tab===tab);b.textContent=t(b.dataset.tab)});
-$('#app').innerHTML=VIEWS[tab]()}
-async function startRec(){if(!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia&&window.MediaRecorder))return toast(t('recerr'));
-try{const st=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true});chunks=[];rec=new MediaRecorder(st);
-rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-rec.onstop=()=>{st.getTracks().forEach(x=>x.stop());recOn=false;if(recUrl)URL.revokeObjectURL(recUrl);recUrl=URL.createObjectURL(new Blob(chunks,{type:'video/webm'}));if(tab==='video')render()};
-st.getVideoTracks()[0].onended=()=>{if(rec&&rec.state!=='inactive')rec.stop()};rec.start();recOn=true;if(tab==='video')render()}catch(e){recOn=false;toast(t('recerr'));if(tab==='video')render()}}
-document.addEventListener('click',e=>{const el=e.target.closest('[data-tab],[data-act],#lang');if(!el)return;
-if(el.id==='lang'){S.lang=S.lang==='am'?'en':'am';save();return render()}
-if(el.dataset.tab){tab=el.dataset.tab;return render()}
-const a=el.dataset.act,d=el.dataset;
-if(a==='del'){const q=arr(d.k),i=q.findIndex(x=>x.id===d.id);if(i>-1)q.splice(i,1);save();render()}
-else if(a==='opt'){cl[d.k]=cl[d.k]===+d.i?null:+d.i;render()}
-else if(a==='out'){cl.out=cl.out===d.o?null:d.o;render()}
-else if(a==='record'){if(!cl.out)return toast(t('pick'));S.checks.push({id:uid(),date:today(),ready:readyNow(),s1:cl.s1,s2:cl.s2,s3:cl.s3,s4:cl.s4,reward:+cl.reward||0,out:cl.out});cl={s1:null,s2:null,s3:null,s4:null,reward:'2',out:null};save();render();toast(t('saved'))}
-else if(a==='nosetup'){S.checks.push({id:uid(),date:today(),ready:false,nosetup:true,out:'lost',reward:0});save();render();toast(t('saved'))}
-else if(a==='clear'){cl={s1:null,s2:null,s3:null,s4:null,reward:'2',out:null};render()}
-else if(a==='cal'){cm=new Date(cm.getFullYear(),cm.getMonth()+ +d.d,1);render()}
-else if(a==='rstart')startRec();
-else if(a==='rstop'){if(rec&&rec.state!=='inactive')rec.stop()}
-else if(a==='reset'){if(confirm(t('rsure'))){const l=S.lang;S=def();S.lang=l;cl={s1:null,s2:null,s3:null,s4:null,reward:'2',out:null};save();render()}}});
-document.addEventListener('input',e=>{if(e.target.id==='cl-reward')cl.reward=e.target.value});
-document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,k=f.dataset&&f.dataset.form;if(!k)return;const d=Object.fromEntries(new FormData(f));
-if(k==='set'){S.set={title:(d.wtitle||'').trim()||'My Trading Story',dep:+d.dep||0,risk:+d.risk||0};save();render();return toast(t('saved'))}
-const sp=F[k];sp.forEach(([n,ty])=>{if(ty==='number')d[n]=d[n]===''?'':+d[n]});
-if(!sp.some(([n,ty])=>ty!=='date'&&ty!=='select'&&d[n]!==''&&d[n]!=null))return toast(t('fill'));
-if(!d.date)d.date=today();
-if(k==='journal'){let q=+d.pl||0;if(d.res==='WIN')q=Math.abs(q);if(d.res==='LOSS')q=-Math.abs(q);d.pl=q}
-d.id=uid();arr(k).push(d);save();render();toast(t('saved'))});
-render();
+const i18n = {
+  am: {
+    tabs: {
+      dashboard: 'ዳሽቦርድ',
+      journal: 'ትሬዲንግ ጆርናል',
+      strategy: 'ስትራቴጂ ቼክሊስት',
+      strategyPlan: 'የስትራቴጂ ፕላን',
+      morning: 'የጠዋት ትንታኔ',
+      weekly: 'የሳምንት ትንታኔ',
+      plan: 'ዕለታዊ የትሬድ ፕላን',
+      goals: 'ዕለታዊ ግብ እና ግምገማ',
+      video: 'ቪዲዮ ስቱዲዮ',
+      performance: 'ፐርፎርማንስ',
+      bot: 'AI ቦት',
+      settings: 'ሴቲንግ'
+    },
+    hPerformanceSummary: 'የፐርፎርማንስ ማጠቃለያ (Performance)',
+    hRecentTrades: 'የቅርብ ጊዜ ትሬዶች',
+    hLatestReview: 'የመጨረሻው ግምገማ እና ስትራቴጂ',
+    hJournal: 'ትሬዲንግ ጆርናል',
+    hSavedTrades: 'የተቀመጡ ትሬዶች ታሪክ',
+    hStrategy: 'ስትራቴጂ ቼክሊስት (D1 → H4 → Range Box → M15)',
+    hStrategyPlan: 'ማይ ትሬዲንግ ስቶሪ ስትራቴጂ ፕላን',
+    hMorning: 'የጠዋት ትንታኔ',
+    hSavedMorning: 'የተቀመጡ የጠዋት ትንታኔዎች',
+    hWeekly: 'የሳምንት ትንታኔ',
+    hSavedWeekly: 'የተቀመጡ የሳምንት ትንታኔዎች',
+    hPlan: 'ዕለታዊ የትሬድ ፕላን',
+    hSavedPlan: 'የተቀመጡ የዕለት ፕላኖች',
+    hGoals: 'የጠዋት ግቦች',
+    hReview: 'የቀን መጨረሻ ግምገማ',
+    hVideo: 'ቪዲዮ ስቱዲዮ (ቀጥታ ቅረጽ እና ሊንክ)',
+    hPerformance: 'ፐርፎርማንስ እና የስትራቴጂ ወጥነት',
+    hBot: 'AI ቦት (ራስ-ሰር የጆርናል እና ስትራቴጂ ተንታኝ)',
+    hSettings: 'ሴቲንግ እና የአካውንት ካፒታል'
+  },
+  en: {
+    tabs: {
+      dashboard: 'Dashboard',
+      journal: 'Trading Journal',
+      strategy: 'Strategy Checklist',
+      strategyPlan: 'Strategy Plan',
+      morning: 'Morning Analysis',
+      weekly: 'Weekly Analysis',
+      plan: 'Daily Trading Plan',
+      goals: 'Daily Goals & Review',
+      video: 'Video Studio',
+      performance: 'Performance',
+      bot: 'AI Bot',
+      settings: 'Settings'
+    },
+    hPerformanceSummary: 'Performance Summary',
+    hRecentTrades: 'Recent Trades',
+    hLatestReview: 'Latest Daily Review & Strategy',
+    hJournal: 'Trading Journal',
+    hSavedTrades: 'Saved Trades History',
+    hStrategy: 'Strategy Checklist (D1 → H4 → Range Box → M15)',
+    hStrategyPlan: 'My Trading Story Strategy Plan',
+    hMorning: 'Morning Analysis',
+    hSavedMorning: 'Saved Morning Analyses',
+    hWeekly: 'Weekly Analysis',
+    hSavedWeekly: 'Saved Weekly Analyses',
+    hPlan: 'Daily Trading Plan',
+    hSavedPlan: 'Saved Daily Plans',
+    hGoals: 'Morning Goals',
+    hReview: 'End-of-Day Review',
+    hVideo: 'Video Studio (Live Record & Links)',
+    hPerformance: 'Performance & Strategy Consistency',
+    hBot: 'AI Bot (Auto Journal & Strategy Analyzer)',
+    hSettings: 'Settings & Account Capital'
+  }
+};
+
+let currentLang = localStorage.getItem('mts_lang') || 'am';
+const choices = { d1: '', h4: '', range: '', m15: '', outcome: '' };
+let mediaRecorder = null;
+let recordedChunks = [];
+
+function applyLanguage() {
+  const dict = i18n[currentLang] || i18n.en;
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    const key = btn.getAttribute('data-tab');
+    if (dict.tabs[key]) btn.textContent = dict.tabs[key];
+  });
+  Object.keys(dict).forEach(id => {
+    if (id === 'tabs') return;
+    const el = document.getElementById(id);
+    if (el) el.textContent = dict[id];
+  });
+}
+
+function toggleLanguage() {
+  currentLang = currentLang === 'am' ? 'en' : 'am';
+  localStorage.setItem('mts_lang', currentLang);
+  applyLanguage();
+}
+
+function showTab(tabId, btn) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  const target = document.getElementById(tabId);
+  if (target) target.classList.add('active');
+  if (btn) btn.classList.add('active');
+  refreshAllViews();
+}
+
+function getData(key) {
+  return JSON.parse(localStorage.getItem(key)) || [];
+}
+
+function setData(key, arr) {
+  localStorage.setItem(key, JSON.stringify(arr));
+}
+
+function deleteItem(key, index, renderFn) {
+  const arr = getData(key);
+  arr.splice(index, 1);
+  setData(key, arr);
+  renderFn();
+  refreshAllViews();
+}
+
+// Strategy Checklist
+function selectChoice(btn) {
+  const group = btn.getAttribute('data-group');
+  const val = btn.getAttribute('data-val');
+  document.querySelectorAll(`.choice-btn[data-group="${group}"]`).forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  choices[group] = val;
+  updateSetupBanner();
+}
+
+function updateSetupBanner() {
+  const banner = document.getElementById('setupStatusBox');
+  const validD1 = choices.d1 === 'Bullish ↑' || choices.d1 === 'Bearish ↓';
+  const validH4 = choices.h4 === 'At Support' || choices.h4 === 'At Resistance';
+  const validRange = choices.range === 'Premium' || choices.range === 'Discount';
+  const validM15 = choices.m15 === 'Yes, M15 confirmed';
+
+  if (validD1 && validH4 && validRange && validM15) {
+    banner.textContent = 'READY — FULL SETUP CONFIRMED';
+    banner.className = 'status-banner ready-banner';
+  } else {
+    banner.textContent = 'WAIT — NO TRADE';
+    banner.className = 'status-banner wait-banner';
+  }
+}
+
+function recordChecklistResult() {
+  const out = choices.outcome || 'Won';
+  const rVal = parseFloat(document.getElementById('cRewardR').value) || 0;
+  const stats = JSON.parse(localStorage.getItem('mts_checklist_stats')) || { total: 0, won: 0, lost: 0, be: 0, rSum: 0 };
+  stats.total += 1;
+  if (out === 'Won') { stats.won += 1; stats.rSum += rVal; }
+  else if (out === 'Lost') { stats.lost += 1; stats.rSum -= 1; }
+  else { stats.be += 1; }
+  localStorage.setItem('mts_checklist_stats', JSON.stringify(stats));
+  refreshAllViews();
+}
+
+function logNoSetupLoss() {
+  const stats = JSON.parse(localStorage.getItem('mts_checklist_stats')) || { total: 0, won: 0, lost: 0, be: 0, rSum: 0 };
+  stats.total += 1;
+  stats.lost += 1;
+  stats.rSum -= 1;
+  localStorage.setItem('mts_checklist_stats', JSON.stringify(stats));
+  refreshAllViews();
+}
+
+function clearChecklist() {
+  Object.keys(choices).forEach(k => choices[k] = '');
+  document.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+  updateSetupBanner();
+}
+
+function renderChecklistStats() {
+  const s = JSON.parse(localStorage.getItem('mts_checklist_stats')) || { total: 0, won: 0, lost: 0, be: 0, rSum: 0 };
+  const winRate = s.total ? Math.round((s.won / s.total) * 100) : 0;
+  document.getElementById('checklistStats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Total trades</div><div class="stat-val">${s.total}</div></div>
+    <div class="stat-card"><div class="stat-label">Win rate</div><div class="stat-val">${winRate}%</div></div>
+    <div class="stat-card"><div class="stat-label">Won</div><div class="stat-val">${s.won}</div></div>
+    <div class="stat-card"><div class="stat-label">Lost</div><div class="stat-val">${s.lost}</div></div>
+    <div class="stat-card"><div class="stat-label">Break even</div><div class="stat-val">${s.be}</div></div>
+  `;
+}
+
+// Standalone Strategy Plan
+function saveStrategyPlan() {
+  const name = document.getElementById('spName').value.trim();
+  const desc = document.getElementById('spDesc').value.trim();
+  if (!name && !desc) return;
+  const arr = getData('mts_strategy_plans');
+  arr.unshift({ date: new Date().toLocaleDateString(), name: name || 'My Trading Story Strategy Plan', desc });
+  setData('mts_strategy_plans', arr);
+  document.getElementById('spName').value = '';
+  document.getElementById('spDesc').value = '';
+  renderStrategyPlans();
+  renderDashboard();
+}
+
+function renderStrategyPlans() {
+  document.getElementById('strategyPlanList').innerHTML = getData('mts_strategy_plans').map((p, i) => `
+    <div class="item-box">
+      <button class="del-btn" onclick="deleteItem('mts_strategy_plans', ${i}, renderStrategyPlans)">Delete</button>
+      <strong>📘 ${p.name}</strong> <span style="color:#94a3b8;">(${p.date})</span><br>${p.desc}
+    </div>
+  `).join('') || '<p style="color:#94a3b8;">No strategy plan saved yet.</p>';
+}
+
+// Trading Journal
+function saveTrade() {
+  const trade = {
+    date: new Date().toLocaleDateString(),
+    isoDate: new Date().toISOString().slice(0, 10),
+    pair: document.getElementById('tPair').value,
+    dir: document.getElementById('tDir').value,
+    result: document.getElementById('tResult').value,
+    entry: document.getElementById('tEntry').value,
+    exit: document.getElementById('tExit').value,
+    sl: document.getElementById('tSl').value,
+    tp: document.getElementById('tTp').value,
+    lot: document.getElementById('tLot').value,
+    pnl: parseFloat(document.getElementById('tPnl').value) || 0,
+    link: document.getElementById('tLink').value.trim(),
+    notes: document.getElementById('tNotes').value.trim()
+  };
+  const trades = getData('mts_trades');
+  trades.unshift(trade);
+  setData('mts_trades', trades);
+  ['tEntry', 'tExit', 'tSl', 'tTp', 'tLot', 'tPnl', 'tLink', 'tNotes'].forEach(id => document.getElementById(id).value = '');
+  renderTrades();
+  refreshAllViews();
+}
+
+function renderTrades() {
+  document.getElementById('tradesList').innerHTML = getData('mts_trades').map((t, i) => `
+    <div class="item-box">
+      <button class="del-btn" onclick="deleteItem('mts_trades', ${i}, renderTrades)">Delete</button>
+      <strong>📅 ${t.date} | ${t.pair} (${t.dir}) — ${t.result}</strong><br>
+      Entry: ${t.entry || '-'} | Exit: ${t.exit || '-'} | SL: ${t.sl || '-'} | TP: ${t.tp || '-'} | Lot: ${t.lot || '-'} | P/L: $${t.pnl}
+      ${t.notes ? `<br>${t.notes}` : ''}
+      ${t.link ? `<br><a class="tv-link" href="${t.link}" target="_blank" rel="noopener noreferrer">📈 Open TradingView Link</a>` : ''}
+    </div>
+  `).join('') || '<p style="color:#94a3b8;">No trades saved yet.</p>';
+}
+
+// Morning, Weekly, Daily Plan
+function saveSection(type) {
+  const date = new Date().toLocaleDateString();
+  if (type === 'morning') {
+    const arr = getData('mts_morning');
+    arr.unshift({ date, bias: document.getElementById('mBias').value, session: document.getElementById('mSession').value, notes: document.getElementById('mNotes').value.trim(), link: document.getElementById('mLink').value.trim() });
+    setData('mts_morning', arr);
+    document.getElementById('mNotes').value = '';
+    document.getElementById('mLink').value = '';
+  } else if (type === 'weekly') {
+    const arr = getData('mts_weekly');
+    arr.unshift({ date, notes: document.getElementById('wNotes').value.trim(), link: document.getElementById('wLink').value.trim() });
+    setData('mts_weekly', arr);
+    document.getElementById('wNotes').value = '';
+    document.getElementById('wLink').value = '';
+  } else if (type === 'plan') {
+    const arr = getData('mts_plan');
+    arr.unshift({ date, pair: document.getElementById('pPair').value, risk: document.getElementById('pRisk').value, notes: document.getElementById('pNotes').value.trim() });
+    setData('mts_plan', arr);
+    document.getElementById('pNotes').value = '';
+  }
+  renderSections();
+}
+
+function renderSections() {
+  document.getElementById('morningList').innerHTML = getData('mts_morning').map((m, i) => `
+    <div class="item-box">
+      <button class="del-btn" onclick="deleteItem('mts_morning', ${i}, renderSections)">Delete</button>
+      <strong>📅 ${m.date} | ${m.bias} (${m.session})</strong><br>${m.notes}
+      ${m.link ? `<br><a class="tv-link" href="${m.link}" target="_blank" rel="noopener noreferrer">📈 Open Link</a>` : ''}
+    </div>
+  `).join('') || '<p style="color:#94a3b8;">No morning analysis yet.</p>';
+
+  document.getElementById('weeklyList').innerHTML = getData('mts_weekly').map((w, i) => `
+    <div class="item-box">
+      <button class="del-btn" onclick="deleteItem('mts_weekly', ${i}, renderSections)">Delete</button>
+      <strong>📅 ${w.date}</strong><br>${w.notes}
+      ${w.link ? `<br><a class="tv-link" href="${w.link}" target="_blank" rel="noopener noreferrer">📈 Open Link</a>` : ''}
+    </div>
+  `).join('') || '<p style="color:#94a3b8;">No weekly analysis yet.</p>';
+
+  document.getElementById('planList').innerHTML = getData('mts_plan').map((p, i) => `
+    <div class="item-box">
+      <button class="del-btn" onclick="deleteItem('mts_plan', ${i}, renderSections)">Delete</button>
+      <strong>📅 ${p.date} | ${p.pair} | Risk: $${p.risk}</strong><br>${p.notes}
+    </div>
+  `).join('') || '<p style="color:#94a3b8;">No daily plan yet.</p>';
+}
+
+// Morning Goals & Daily Review
+function saveMorningGoal() {
+  const arr = getData('mts_goals');
+  arr.unshift({ date: new Date().toLocaleDateString(), goal: document.getElementById('gTrade').value.trim(), max: document.getElementById('gMaxTrades').value, news: document.getElementById('gNews').value });
+  setData('mts_goals', arr);
+  document.getElementById('gTrade').value = '';
+  document.getElementById('gMaxTrades').selectedIndex = 0;
+  document.getElementById('gNews').selectedIndex = 0;
+  renderGoalsAndReviews();
+  renderDashboard();
+}
+
+function saveDailyReview() {
+  const arr = getData('mts_reviews');
+  arr.unshift({ date: new Date().toLocaleDateString(), plan: document.getElementById('rPlan').value, risk: document.getElementById('rRisk').value, mistake: document.getElementById('rMistake').value, improve: document.getElementById('rImprove').value });
+  setData('mts_reviews', arr);
+  document.getElementById('rPlan').selectedIndex = 0;
+  document.getElementById('rRisk').selectedIndex = 0;
+  document.getElementById('rMistake').selectedIndex = 0;
+  document.getElementById('rImprove').selectedIndex = 0;
+  renderGoalsAndReviews();
+  renderDashboard();
+}
+
+function renderGoalsAndReviews() {
+  document.getElementById('goalsList').innerHTML = getData('mts_goals').map((g, i) => `
+    <div class="item-box">
+      <button class="del-btn" onclick="deleteItem('mts_goals', ${i}, renderGoalsAndReviews)">Delete</button>
+      <strong>📅 ${g.date}</strong> | Max: ${g.max} | News: ${g.news}<br>${g.goal}
+    </div>
+  `).join('') || '<p style="color:#94a3b8;">No goals saved yet.</p>';
+
+  document.getElementById('reviewsList').innerHTML = getData('mts_reviews').map((r, i) => `
+    <div class="item-box">
+      <button class="del-btn" onclick="deleteItem('mts_reviews', ${i}, renderGoalsAndReviews)">Delete</button>
+      <strong>📅 ${r.date}</strong><br>Plan: ${r.plan} | Risk: ${r.risk} | Mistake: ${r.mistake} | Next: ${r.improve}
+    </div>
+  `).join('') || '<p style="color:#94a3b8;">No reviews saved yet.</p>';
+}
+
+// Video Studio
+async function startScreenRecord() {
+  const statusEl = document.getElementById('recStatus');
+  try {
+    const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+    recordedChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(recordedChunks, { type: 'video/webm' });
+      const url = URL.createObjectURL(blob);
+      document.getElementById('liveRecorderPreview').src = url;
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `my-trading-story-${Date.now()}.webm`;
+      a.click();
+      statusEl.textContent = 'Status: Recording saved & ready to preview';
+    };
+    mediaRecorder.start();
+    statusEl.textContent = 'Status: Recording in progress...';
+  } catch (err) {
+    statusEl.textContent = 'Status: Recording cancelled or blocked by browser';
+  }
+}
+
+function stopScreenRecord() {
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+}
+
+function saveVideoLog() {
+  const arr = getData('mts_videos');
+  arr.unshift({ date: new Date().toLocaleDateString(), category: document.getElementById('vCategory').value, title: document.getElementById('vTitle').value.trim(), link: document.getElementById('vLink').value.trim() });
+  setData('mts_videos', arr);
+  document.getElementById('vTitle').value = '';
+  document.getElementById('vLink').value = '';
+  renderVideos();
+}
+
+function renderVideos() {
+  document.getElementById('videoList').innerHTML = getData('mts_videos').map((v, i) => `
+    <div class="item-box">
+      <button class="del-btn" onclick="deleteItem('mts_videos', ${i}, renderVideos)">Delete</button>
+      <strong>🎬 ${v.date} | [${v.category}] ${v.title || 'Log'}</strong>
+      ${v.link ? `<br><a class="tv-link" href="${v.link}" target="_blank" rel="noopener noreferrer">▶ Open Video / TradingView</a>` : ''}
+    </div>
+  `).join('') || '<p style="color:#94a3b8;">No video logs yet.</p>';
+}
+
+// Analytics & Metrics
+function calculateMetrics() {
+  const trades = getData('mts_trades');
+  const s = JSON.parse(localStorage.getItem('mts_settings')) || { accountSize: 5000, risk: 25 };
+  const baseCapital = s.accountSize || 5000;
+
+  const winTrades = trades.filter(t => (parseFloat(t.pnl) || 0) > 0);
+  const lossTrades = trades.filter(t => (parseFloat(t.pnl) || 0) < 0);
+
+  const grossProfit = winTrades.reduce((a, b) => a + parseFloat(b.pnl), 0);
+  const grossLoss = Math.abs(lossTrades.reduce((a, b) => a + parseFloat(b.pnl), 0));
+  const profitFactor = grossLoss > 0 ? (grossProfit / grossLoss).toFixed(2) : (grossProfit > 0 ? '∞' : '0.00');
+
+  const avgWin = winTrades.length ? grossProfit / winTrades.length : 0;
+  const avgLoss = lossTrades.length ? grossLoss / lossTrades.length : 0;
+  const avgRatio = avgLoss > 0 ? (avgWin / avgLoss).toFixed(2) : (avgWin > 0 ? '∞' : '0.00');
+
+  // Streaks (newest first in trades)
+  let winStreak = 0;
+  for (const t of trades) {
+    if (t.result === 'WIN' || (parseFloat(t.pnl) || 0) > 0) winStreak++;
+    else break;
+  }
+  let lossStreak = 0;
+  for (const t of trades) {
+    if (t.result === 'LOSS' || (parseFloat(t.pnl) || 0) < 0) lossStreak++;
+    else break;
+  }
+
+  const totalTrades = trades.length;
+  const wins = trades.filter(t => t.result === 'WIN' || (parseFloat(t.pnl) || 0) > 0).length;
+  const winRate = totalTrades ? (wins / totalTrades) * 100 : 0;
+  const netPnl = trades.reduce((a, b) => a + (parseFloat(b.pnl) || 0), 0);
+  const avgTradeDollar = totalTrades ? netPnl / totalTrades : 0;
+  const expectancyPct = baseCapital ? (avgTradeDollar / baseCapital) * 100 : 0;
+  const netPctChange = baseCapital ? (netPnl / baseCapital) * 100 : 0;
+
+  const chrono = [...trades].reverse();
+  let cum = 0;
+  const pctPoints = [0];
+  chrono.forEach(t => {
+    cum += (parseFloat(t.pnl) || 0);
+    pctPoints.push(baseCapital ? (cum / baseCapital) * 100 : 0);
+  });
+
+  return {
+    totalTrades, wins, winRate, netPnl, grossProfit, grossLoss,
+    profitFactor, avgWin, avgLoss, avgRatio, winStreak, lossStreak,
+    avgTradeDollar, expectancyPct, netPctChange, pctPoints,
+    accountSize: baseCapital, risk: s.risk || 25
+  };
+}
+
+function renderRadarChart(score) {
+  const cx = 110, cy = 105, r = 68;
+  const pts = [0, 1, 2, 3, 4].map(i => {
+    const angle = (-90 + i * 72) * (Math.PI / 180);
+    return `${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`;
+  });
+  const ratio = Math.max(0.25, Math.min(1, score / 100));
+  const innerPts = [0, 1, 2, 3, 4].map(i => {
+    const angle = (-90 + i * 72) * (Math.PI / 180);
+    return `${(cx + r * ratio * Math.cos(angle)).toFixed(1)},${(cy + r * ratio * Math.sin(angle)).toFixed(1)}`;
+  });
+
+  document.getElementById('dashRadarBox').innerHTML = `
+    <svg viewBox="0 0 220 210" style="width:210px; height:200px;">
+      <polygon points="${pts.join(' ')}" fill="none" stroke="#334155" stroke-width="1.5" />
+      <polygon points="${innerPts.join(' ')}" fill="rgba(168,85,247,0.28)" stroke="#c084fc" stroke-width="2" />
+      <text x="${cx}" y="${cy + 6}" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="800">${score}</text>
+    </svg>
+  `;
+}
+
+function renderLineChart(pctPoints, currentBalance) {
+  const width = 460;
+  const height = 140;
+  const pad = 18;
+  const minVal = Math.min(...pctPoints, -0.5);
+  const maxVal = Math.max(...pctPoints, 0.5);
+  const span = maxVal - minVal || 1;
+
+  const coords = pctPoints.map((val, idx) => {
+    const x = pad + (idx / Math.max(pctPoints.length - 1, 1)) * (width - pad * 2);
+    const y = height - pad - ((val - minVal) / span) * (height - pad * 2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
+
+  const latestPct = pctPoints[pctPoints.length - 1] || 0;
+  const sign = latestPct >= 0 ? '+' : '';
+
+  document.getElementById('dashBalanceBox').innerHTML = `
+    <div class="muted-sub">Balance</div>
+    <div class="big-num">$${currentBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+    <div class="${latestPct >= 0 ? 'pos-txt' : 'neg-txt'}">Change: ${sign}${latestPct.toFixed(2)}%</div>
+  `;
+
+  document.getElementById('dashLineChart').innerHTML = `
+    <svg viewBox="0 0 ${width} ${height}" style="width:100%; height:auto; display:block;">
+      <line x1="${pad}" y1="${height - pad}" x2="${width - pad}" y2="${height - pad}" stroke="#1e293b" stroke-width="1" />
+      <polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="${coords.join(' ')}" />
+    </svg>
+  `;
+}
+
+function renderCalendarGrid(trades, baseCapital) {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  const pnlByDay = {};
+  trades.forEach(t => {
+    if (!t.isoDate) return;
+    const [y, m, d] = t.isoDate.split('-').map(Number);
+    if (y === year && m - 1 === month) {
+      pnlByDay[d] = (pnlByDay[d] || 0) + (parseFloat(t.pnl) || 0);
+    }
+  });
+
+  const monthLabel = now.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+  let html = `<div class="muted-sub" style="margin-bottom:8px;">${monthLabel}</div><table class="cal-table"><thead><tr><th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th></tr></thead><tbody><tr>`;
+
+  for (let i = 0; i < firstDay; i++) {
+    html += `<td class="cal-cell"></td>`;
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const col = (firstDay + day - 1) % 7;
+    if (day > 1 && col === 0) html += `</tr><tr>`;
+    const val = pnlByDay[day];
+    let cls = 'cal-cell';
+    let body = '';
+    if (typeof val === 'number') {
+      const pct = baseCapital ? (val / baseCapital) * 100 : 0;
+      cls += val >= 0 ? ' cal-pnl-pos' : ' cal-pnl-neg';
+      body = `<div style="margin-top:4px;">${val >= 0 ? '+' : ''}$${val.toFixed(0)}<br><span style="font-size:10px;">${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%</span></div>`;
+    }
+    html += `<td class="${cls}"><div class="cal-day">${day}</div>${body}</td>`;
+  }
+
+  const endCol = (firstDay + daysInMonth) % 7;
+  if (endCol > 0) {
+    for (let i = endCol; i < 7; i++) html += `<td class="cal-cell"></td>`;
+  }
+  html += `</tr></tbody></table>`;
+  document.getElementById('dashCalendarGrid').innerHTML = html;
+}
+
+function renderDashboard() {
+  const m = calculateMetrics();
+  const trades = getData('mts_trades');
+  const reviews = getData('mts_reviews');
+  const plans = getData('mts_strategy_plans');
+  const currentBalance = m.accountSize + m.netPnl;
+
+  document.getElementById('dashTradeCountBox').innerHTML = `
+    <div class="big-num">${m.totalTrades}</div>
+    <div class="muted-sub">Trade Count</div>
+  `;
+
+  const winBarPct = Math.min(100, Math.max(0, m.winRate));
+  document.getElementById('dashWinrateBox').innerHTML = `
+    <div class="big-num" style="font-size:20px;">${m.winRate.toFixed(1)}%</div>
+    <div class="muted-sub">Winrate</div>
+    <div class="bar-track"><div class="bar-blue" style="width:${winBarPct}%"></div><div class="bar-red" style="width:${100 - winBarPct}%"></div></div>
+  `;
+
+  const ratioNum = parseFloat(m.avgRatio) || 1;
+  const blueSplit = Math.min(80, Math.max(20, (ratioNum / (ratioNum + 1)) * 100));
+  document.getElementById('dashAvgRatioBox').innerHTML = `
+    <div class="big-num" style="font-size:20px;">${m.avgRatio}</div>
+    <div class="muted-sub">Avg Win / Avg Loss</div>
+    <div class="bar-track"><div class="bar-blue" style="width:${blueSplit}%"></div><div class="bar-red" style="width:${100 - blueSplit}%"></div></div>
+  `;
+
+  document.getElementById('dashStreakBox').innerHTML = `
+    <div class="muted-sub" style="margin-bottom:6px; font-weight:700;">Winstreak</div>
+    <div style="display:flex; justify-content:space-between; font-size:13px;">
+      <span>🔥 Win Streak: <strong>${m.winStreak}</strong></span>
+      <span>💧 Loss Streak: <strong>${m.lossStreak}</strong></span>
+    </div>
+  `;
+
+  const radarScore = Math.min(100, Math.max(20, Math.round(m.winRate * 0.6 + (parseFloat(m.profitFactor) || 1) * 15)));
+  renderRadarChart(radarScore);
+  renderLineChart(m.pctPoints, currentBalance);
+
+  document.getElementById('dashPerfMetrics').innerHTML = `
+    <div class="perf-row"><span>Net P/L</span><span class="${m.netPnl >= 0 ? 'pos-txt' : 'neg-txt'}">${m.netPnl >= 0 ? '+' : ''}$${m.netPnl.toFixed(2)}</span></div>
+    <div class="perf-row"><span>Profit Factor</span><strong>${m.profitFactor}</strong></div>
+    <div class="perf-row"><span>Expectancy ($)</span><strong>$${m.avgTradeDollar.toFixed(2)}</strong></div>
+    <div class="perf-row"><span>Expectancy (%)</span><strong>${m.expectancyPct.toFixed(2)}%</strong></div>
+    <div class="perf-row"><span>Gross Profit / Loss</span><span>+$${m.grossProfit.toFixed(2)} / -$${m.grossLoss.toFixed(2)}</span></div>
+  `;
+
+  renderCalendarGrid(trades, m.accountSize);
+
+  document.getElementById('dashRecentTrades').innerHTML = trades.slice(0, 3).map(t => `
+    <div class="item-box">
+      <strong>${t.date} — ${t.pair} (${t.dir}) ${t.result}</strong> | $${t.pnl}
+      ${t.link ? `<br><a class="tv-link" href="${t.link}" target="_blank" rel="noopener noreferrer">📈 View Link</a>` : ''}
+    </div>
+  `).join('') || '<p style="color:#94a3b8;">No recent trades.</p>';
+
+  const latestR = reviews[0];
+  const latestSp = plans[0];
+  document.getElementById('dashLatestReview').innerHTML = `
+    ${latestSp ? `<div class="item-box"><strong>Strategy Plan:</strong> ${latestSp.name}</div>` : '<p style="color:#94a3b8;">No strategy plan saved.</p>'}
+    ${latestR ? `<div class="item-box"><strong>Latest Review (${latestR.date}):</strong> Plan: ${latestR.plan} | Risk: ${latestR.risk} | Mistake: ${latestR.mistake}</div>` : '<p style="color:#94a3b8;">No review saved.</p>'}
+  `;
+}
+
+function renderPerformance() {
+  const m = calculateMetrics();
+  const cStats = JSON.parse(localStorage.getItem('mts_checklist_stats')) || { total: 0, won: 0, lost: 0, be: 0, rSum: 0 };
+  const stratWr = cStats.total ? Math.round((cStats.won / cStats.total) * 100) : 0;
+  const trades = getData('mts_trades');
+
+  document.getElementById('perfStats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Win Rate</div><div class="stat-val">${m.winRate.toFixed(1)}%</div></div>
+    <div class="stat-card"><div class="stat-label">Expectancy ($)</div><div class="stat-val">$${m.avgTradeDollar.toFixed(2)}</div></div>
+    <div class="stat-card"><div class="stat-label">Expectancy (%)</div><div class="stat-val">${m.expectancyPct.toFixed(2)}%</div></div>
+    <div class="stat-card"><div class="stat-label">Average P/L</div><div class="stat-val">$${m.avgTradeDollar.toFixed(2)}</div></div>
+  `;
+
+  const consistencyLabel = stratWr >= 50 || m.winRate >= 50
+    ? 'Consistency Status: Consistent / On Track'
+    : 'Consistency Status: Needs tighter setup discipline';
+
+  document.getElementById('perfStrategyBox').textContent =
+    `${consistencyLabel}\nRisk per trade target: $${m.risk} | Avg Win: $${m.avgWin.toFixed(2)} | Avg Loss: $${m.avgLoss.toFixed(2)}\nStrategy Checklist Win Rate: ${stratWr}% (${cStats.won}W / ${cStats.lost}L / ${cStats.be}BE) | Net R: ${cStats.rSum.toFixed(2)}R`;
+
+  const pairs = ['XAU/USD', 'EUR/USD', 'DXY', 'GBP/USD'];
+  document.getElementById('perfByPair').innerHTML = pairs.map(pair => {
+    const pTrades = trades.filter(t => t.pair === pair);
+    const pWins = pTrades.filter(t => t.result === 'WIN' || (parseFloat(t.pnl) || 0) > 0).length;
+    const pPnl = pTrades.reduce((s, t) => s + (parseFloat(t.pnl) || 0), 0);
+    return `<div class="item-box"><strong>${pair}</strong> — Trades: ${pTrades.length} | Wins: ${pWins} | P/L: $${pPnl.toFixed(2)}</div>`;
+  }).join('');
+}
+
+function runAutoAiBot() {
+  const m = calculateMetrics();
+  const reviews = getData('mts_reviews');
+  const cStats = JSON.parse(localStorage.getItem('mts_checklist_stats')) || { total: 0, won: 0, lost: 0, be: 0 };
+  const noPlan = reviews.filter(r => r.plan === 'NO').length;
+  const mistakes = reviews.filter(r => r.mistake === 'YES').length;
+
+  const lines = [
+    `🤖 Auto AI Report — Win Rate: ${m.winRate.toFixed(1)}% | Profit Factor: ${m.profitFactor} | Net P/L: $${m.netPnl.toFixed(2)} (${m.netPctChange.toFixed(2)}%)`,
+    `📐 Expectancy: $${m.avgTradeDollar.toFixed(2)} (${m.expectancyPct.toFixed(2)}%) per trade | Risk/Trade: $${m.risk}`,
+    `🎯 Strategy Checklist: ${cStats.total} setups (${cStats.won}W / ${cStats.lost}L / ${cStats.be}BE)`,
+    noPlan > 0 ? `⚠️ Plan discipline: "NO" selected ${noPlan} time(s). Wait for confirmation before entry.` : `✅ Plan discipline: Following your plan.`,
+    mistakes > 0 ? `⚠️ Mistakes: Logged ${mistakes} time(s). Stick to max 1–2 trades/day and stop after 1 win or 2 losses.` : `✅ Mistakes: No mistakes flagged.`
+  ];
+  document.getElementById('botOutput').textContent = lines.join('\n');
+}
+
+// Settings, Account Size, Deposits & Withdrawals
+function saveSettings() {
+  const title = document.getElementById('sTitle').value.trim() || 'My Trading Story';
+  const accountSize = parseFloat(document.getElementById('sAccountSize').value) || 0;
+  const risk = parseFloat(document.getElementById('sRisk').value) || 25;
+  localStorage.setItem('mts_settings', JSON.stringify({ title, accountSize, risk }));
+  document.getElementById('brandTitle').textContent = title;
+  document.getElementById('pRisk').value = risk;
+  refreshAllViews();
+}
+
+function saveTransaction() {
+  const type = document.getElementById('txType').value;
+  const amount = parseFloat(document.getElementById('txAmount').value) || 0;
+  const note = document.getElementById('txNote').value.trim();
+  if (!amount) return;
+  const arr = getData('mts_tx');
+  arr.unshift({ date: new Date().toLocaleDateString(), type, amount, note });
+  setData('mts_tx', arr);
+  document.getElementById('txAmount').value = '';
+  document.getElementById('txNote').value = '';
+  renderTransactions();
+  renderAccountSummary();
+}
+
+function renderTransactions() {
+  document.getElementById('transactionsList').innerHTML = getData('mts_tx').map((tx, i) => `
+    <div class="item-box">
+      <button class="del-btn" onclick="deleteItem('mts_tx', ${i}, renderTransactions)">Delete</button>
+      <strong>${tx.type === 'Deposit' ? '➕ Deposit' : '➖ Withdrawal'} — $${tx.amount.toFixed(2)}</strong> (${tx.date})
+      ${tx.note ? `<br>${tx.note}` : ''}
+    </div>
+  `).join('') || '<p style="color:#94a3b8;">No deposits or withdrawals recorded yet.</p>';
+}
+
+function renderAccountSummary() {
+  const s = JSON.parse(localStorage.getItem('mts_settings')) || { accountSize: 5000, risk: 25 };
+  const tx = getData('mts_tx');
+  const trades = getData('mts_trades');
+  const deposits = tx.filter(x => x.type === 'Deposit').reduce((a, b) => a + b.amount, 0);
+  const withdrawals = tx.filter(x => x.type === 'Withdrawal').reduce((a, b) => a + b.amount, 0);
+  const tradePnl = trades.reduce((a, b) => a + (parseFloat(b.pnl) || 0), 0);
+  const currentBalance = s.accountSize + deposits - withdrawals + tradePnl;
+
+  document.getElementById('accountSummaryBox').textContent =
+    `Account Size: $${s.accountSize.toFixed(2)} | Deposits: +$${deposits.toFixed(2)} | Withdrawals: -$${withdrawals.toFixed(2)} | Trade P/L: $${tradePnl.toFixed(2)}\nEstimated Current Balance: $${currentBalance.toFixed(2)} | Risk/Trade: $${s.risk}`;
+}
+
+function clearAllData() {
+  if (!confirm('Reset all saved data for My Trading Story in this browser?')) return;
+  ['mts_trades', 'mts_morning', 'mts_weekly', 'mts_plan', 'mts_goals', 'mts_reviews', 'mts_videos', 'mts_checklist_stats', 'mts_strategy_plans', 'mts_tx'].forEach(k => localStorage.removeItem(k));
+  renderTrades();
+  renderSections();
+  renderGoalsAndReviews();
+  renderVideos();
+  renderStrategyPlans();
+  renderTransactions();
+  refreshAllViews();
+}
+
+function loadSettings() {
+  const s = JSON.parse(localStorage.getItem('mts_settings'));
+  if (s) {
+    document.getElementById('brandTitle').textContent = s.title || 'My Trading Story';
+    document.getElementById('sTitle').value = s.title || 'My Trading Story';
+    document.getElementById('sAccountSize').value = s.accountSize ?? 5000;
+    document.getElementById('sRisk').value = s.risk ?? 25;
+    document.getElementById('pRisk').value = s.risk ?? 25;
+  }
+}
+
+function refreshAllViews() {
+  renderDashboard();
+  renderChecklistStats();
+  renderPerformance();
+  renderAccountSummary();
+  runAutoAiBot();
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  loadSettings();
+  applyLanguage();
+  renderTrades();
+  renderSections();
+  renderGoalsAndReviews();
+  renderVideos();
+  renderStrategyPlans();
+  renderTransactions();
+  refreshAllViews();
+});
