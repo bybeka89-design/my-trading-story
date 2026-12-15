@@ -560,10 +560,27 @@
             <div><label for="rImprove">What should I improve tomorrow?</label><input id="rImprove" type="text" /></div>
             <button id="btnSaveReview" class="btn btn-gold" type="button">Save Daily Review</button>
             <span id="reviewMsg" class="status-ok"></span>
-          </div>
-        </div>
-      </div>
-    </section>
+   <div id="daily-review-section">
+  <h3>End-of-Day Review</h3>
+  <label>Did I follow my trading plan?
+    <select id="q1"><option value="YES">YES</option><option value="NO">NO</option></select>
+  </label>
+  <label>Did I respect my risk management?
+    <select id="q2"><option value="YES">YES</option><option value="NO">NO</option></select>
+  </label>
+  <label>Did I make any mistakes today?
+    <select id="q3"><option value="No, I didn't make mistakes">No, I didn't make mistakes</option><option value="YES">YES</option></select>
+  </label>
+  <label>TradingView Chart Link:
+    <input type="url" id="tvLink" placeholder="https://www.tradingview.com/x/..." />
+  </label>
+  <button id="btnSaveReview" type="button" onclick="saveDailyReview()">Save Daily Review</button>
+  <span id="reviewMsg" class="status-ok"></span>
+
+  <h4>Saved Daily Reviews</h4>
+  <div id="savedReviewsList"></div>
+</div>
+          
 
     <!-- 9. AI TRADING COACH -->
     <section id="coach" class="section">
