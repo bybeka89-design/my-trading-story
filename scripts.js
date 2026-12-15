@@ -98,8 +98,9 @@ function toggleLanguage() {
 function showTab(tabId, btn) {
   document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-  document.getElementById(tabId).classList.add('active');
-  btn.classList.add('active');
+  const target = document.getElementById(tabId);
+  if (target) target.classList.add('active');
+  if (btn) btn.classList.add('active');
   refreshAllViews();
 }
 
@@ -154,8 +155,7 @@ function recordChecklistResult() {
   else if (out === 'Lost') { stats.lost += 1; stats.rSum -= 1; }
   else { stats.be += 1; }
   localStorage.setItem('mts_checklist_stats', JSON.stringify(stats));
-  renderChecklistStats();
-  renderPerformance();
+  refreshAllViews();
 }
 
 function logNoSetupLoss() {
@@ -164,8 +164,7 @@ function logNoSetupLoss() {
   stats.lost += 1;
   stats.rSum -= 1;
   localStorage.setItem('mts_checklist_stats', JSON.stringify(stats));
-  renderChecklistStats();
-  renderPerformance();
+  refreshAllViews();
 }
 
 function clearChecklist() {
@@ -336,6 +335,7 @@ function renderGoalsAndReviews() {
 
 // Video Studio Live Screen Recorder + Links
 async function startScreenRecord() {
+  const statusEl = document.getElementById('recStatus');
   try {
     const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
     recordedChunks = [];
@@ -350,15 +350,19 @@ async function startScreenRecord() {
       a.href = url;
       a.download = `my-trading-story-${Date.now()}.webm`;
       a.click();
+      statusEl.textContent = 'Status: Recording saved & ready to preview';
     };
     mediaRecorder.start();
+    statusEl.textContent = 'Status: Recording in progress...';
   } catch (err) {
-    alert('Screen recording cancelled or not supported on this device.');
+    statusEl.textContent = 'Status: Recording cancelled or blocked by browser permission';
   }
 }
 
 function stopScreenRecord() {
-  if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+    mediaRecorder.stop();
+  }
 }
 
 function saveVideoLog() {
@@ -380,27 +384,111 @@ function renderVideos() {
   `).join('') || '<p style="color:#94a3b8;">No video logs yet.</p>';
 }
 
-// Performance & Auto AI Bot
-function renderPerformance() {
+// Calculations for Profit Factor, Expectancy & Line Chart
+function calculateMetrics() {
   const trades = getData('mts_trades');
-  const cStats = JSON.parse(localStorage.getItem('mts_checklist_stats')) || { total: 0, won: 0, lost: 0, be: 0, rSum: 0 };
-  const wins = trades.filter(t => t.result === 'WIN').length;
-  const winRate = trades.length ? ((wins / trades.length) * 100).toFixed(1) : '0.0';
-  const netPnl = trades.reduce((s, t) => s + (parseFloat(t.pnl) || 0), 0);
-  const stratWinRate = cStats.total ? Math.round((cStats.won / cStats.total) * 100) : 0;
+  const s = JSON.parse(localStorage.getItem('mts_settings')) || { accountSize: 5000, risk: 25 };
+  const baseCapital = s.accountSize || 5000;
 
-  document.getElementById('perfStats').innerHTML = `
-    <div class="stat-card"><div class="stat-label">Journal Win Rate</div><div class="stat-val">${winRate}%</div></div>
-    <div class="stat-card"><div class="stat-label">Strategy Win Rate</div><div class="stat-val">${stratWinRate}%</div></div>
-    <div class="stat-card"><div class="stat-label">Journal Net P/L ($)</div><div class="stat-val">$${netPnl.toFixed(2)}</div></div>
+  const grossProfit = trades.filter(t => (parseFloat(t.pnl) || 0) > 0).reduce((a, b) => a + parseFloat(b.pnl), 0);
+  const grossLoss = Math.abs(trades.filter(t => (parseFloat(t.pnl) || 0) < 0).reduce((a, b) => a + parseFloat(b.pnl), 0));
+  const profitFactor = grossLoss > 0 ? (grossProfit / grossLoss).toFixed(2) : (grossProfit > 0 ? '∞' : '0.00');
+
+  const totalTrades = trades.length;
+  const wins = trades.filter(t => t.result === 'WIN').length;
+  const winRate = totalTrades ? (wins / totalTrades) * 100 : 0;
+  const netPnl = trades.reduce((a, b) => a + (parseFloat(b.pnl) || 0), 0);
+  const avgTradeDollar = totalTrades ? netPnl / totalTrades : 0;
+  const expectancyPct = baseCapital ? (avgTradeDollar / baseCapital) * 100 : 0;
+  const netPctChange = baseCapital ? (netPnl / baseCapital) * 100 : 0;
+
+  // Build cumulative % series in chronological order
+  const chrono = [...trades].reverse();
+  let cum = 0;
+  const pctPoints = [0];
+  chrono.forEach(t => {
+    cum += (parseFloat(t.pnl) || 0);
+    pctPoints.push(baseCapital ? (cum / baseCapital) * 100 : 0);
+  });
+
+  return { totalTrades, wins, winRate, netPnl, profitFactor, avgTradeDollar, expectancyPct, netPctChange, pctPoints, risk: s.risk || 25 };
+}
+
+function renderLineChart(pctPoints) {
+  const width = 640;
+  const height = 170;
+  const pad = 24;
+  const minVal = Math.min(...pctPoints, -1);
+  const maxVal = Math.max(...pctPoints, 1);
+  const span = maxVal - minVal || 1;
+
+  const coords = pctPoints.map((val, idx) => {
+    const x = pad + (idx / Math.max(pctPoints.length - 1, 1)) * (width - pad * 2);
+    const y = height - pad - ((val - minVal) / span) * (height - pad * 2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
+
+  const latestPct = pctPoints[pctPoints.length - 1] || 0;
+  const sign = latestPct >= 0 ? '+' : '';
+
+  document.getElementById('dashLineChart').innerHTML = `
+    <div style="margin-bottom:8px; font-weight:700; color:#facc15;">Net Change: ${sign}${latestPct.toFixed(2)}%</div>
+    <svg viewBox="0 0 ${width} ${height}" style="width:100%; height:auto; display:block;">
+      <line x1="${pad}" y1="${height - pad}" x2="${width - pad}" y2="${height - pad}" stroke="#334155" stroke-width="1" />
+      <polyline fill="none" stroke="#38bdf8" stroke-width="3" points="${coords.join(' ')}" />
+    </svg>
+  `;
+}
+
+function renderDashboard() {
+  const m = calculateMetrics();
+  const reviews = getData('mts_reviews');
+  const plans = getData('mts_strategy_plans');
+  const trades = getData('mts_trades');
+
+  document.getElementById('dashStats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Total Trades</div><div class="stat-val">${m.totalTrades}</div></div>
+    <div class="stat-card"><div class="stat-label">Win Rate</div><div class="stat-val">${m.winRate.toFixed(1)}%</div></div>
+    <div class="stat-card"><div class="stat-label">Profit Factor</div><div class="stat-val">${m.profitFactor}</div></div>
+    <div class="stat-card"><div class="stat-label">Net P/L ($)</div><div class="stat-val">$${m.netPnl.toFixed(2)}</div></div>
   `;
 
-  const consistencyMsg = stratWinRate >= 50
-    ? 'Strategy Consistency: Strong / On Track'
-    : 'Strategy Consistency: Needs stricter confirmation (D1 + H4 + Range Box + M15 BOS/MSS)';
+  renderLineChart(m.pctPoints);
+
+  document.getElementById('dashRecentTrades').innerHTML = trades.slice(0, 3).map(t => `
+    <div class="item-box">
+      <strong>${t.date} — ${t.pair} (${t.dir}) ${t.result}</strong> | $${t.pnl}
+      ${t.link ? `<br><a class="tv-link" href="${t.link}" target="_blank" rel="noopener noreferrer">📈 View Link</a>` : ''}
+    </div>
+  `).join('') || '<p style="color:#94a3b8;">No recent trades.</p>';
+
+  const latestR = reviews[0];
+  const latestSp = plans[0];
+  document.getElementById('dashLatestReview').innerHTML = `
+    ${latestSp ? `<div class="item-box"><strong>Strategy Plan:</strong> ${latestSp.name}</div>` : '<p style="color:#94a3b8;">No strategy plan saved.</p>'}
+    ${latestR ? `<div class="item-box"><strong>Latest Review (${latestR.date}):</strong> Plan: ${latestR.plan} | Risk: ${latestR.risk} | Mistake: ${latestR.mistake}</div>` : '<p style="color:#94a3b8;">No review saved.</p>'}
+  `;
+}
+
+function renderPerformance() {
+  const m = calculateMetrics();
+  const cStats = JSON.parse(localStorage.getItem('mts_checklist_stats')) || { total: 0, won: 0, lost: 0, be: 0, rSum: 0 };
+  const stratWr = cStats.total ? Math.round((cStats.won / cStats.total) * 100) : 0;
+  const trades = getData('mts_trades');
+
+  document.getElementById('perfStats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Win Rate</div><div class="stat-val">${m.winRate.toFixed(1)}%</div></div>
+    <div class="stat-card"><div class="stat-label">Expectancy ($)</div><div class="stat-val">$${m.avgTradeDollar.toFixed(2)}</div></div>
+    <div class="stat-card"><div class="stat-label">Expectancy (%)</div><div class="stat-val">${m.expectancyPct.toFixed(2)}%</div></div>
+    <div class="stat-card"><div class="stat-label">Average P/L</div><div class="stat-val">$${m.avgTradeDollar.toFixed(2)}</div></div>
+  `;
+
+  const consistencyLabel = stratWr >= 50 || m.winRate >= 50
+    ? 'Consistency Status: Consistent / On Track'
+    : 'Consistency Status: Needs tighter setup discipline';
 
   document.getElementById('perfStrategyBox').textContent =
-    `${consistencyMsg}\nChecklist Trades: ${cStats.total} | Won: ${cStats.won} | Lost: ${cStats.lost} | BE: ${cStats.be} | Net R: ${cStats.rSum.toFixed(2)}R`;
+    `${consistencyLabel}\nRisk per trade target: $${m.risk} | Strategy Checklist Win Rate: ${stratWr}% (${cStats.won}W / ${cStats.lost}L / ${cStats.be}BE) | Net R: ${cStats.rSum.toFixed(2)}R`;
 
   const pairs = ['XAU/USD', 'EUR/USD', 'DXY', 'GBP/USD'];
   document.getElementById('perfByPair').innerHTML = pairs.map(pair => {
@@ -412,24 +500,18 @@ function renderPerformance() {
 }
 
 function runAutoAiBot() {
-  const trades = getData('mts_trades');
+  const m = calculateMetrics();
   const reviews = getData('mts_reviews');
   const cStats = JSON.parse(localStorage.getItem('mts_checklist_stats')) || { total: 0, won: 0, lost: 0, be: 0 };
-  const s = JSON.parse(localStorage.getItem('mts_settings')) || { accountSize: 5000, risk: 25 };
-
-  const wins = trades.filter(t => t.result === 'WIN').length;
-  const winRate = trades.length ? ((wins / trades.length) * 100).toFixed(1) : '0.0';
-  const netPnl = trades.reduce((s, t) => s + (parseFloat(t.pnl) || 0), 0).toFixed(2);
   const noPlan = reviews.filter(r => r.plan === 'NO').length;
   const mistakes = reviews.filter(r => r.mistake === 'YES').length;
-  const stratWr = cStats.total ? Math.round((cStats.won / cStats.total) * 100) : 0;
 
   const lines = [
-    `🤖 Auto AI Report — Account: $${s.accountSize} | Risk/Trade: $${s.risk}`,
-    `📈 Journal: ${trades.length} trades | Win Rate: ${winRate}% | Net P/L: $${netPnl}`,
-    `🎯 Strategy Checklist: ${cStats.total} setups | Win Rate: ${stratWr}% (${cStats.won}W / ${cStats.lost}L / ${cStats.be}BE)`,
-    noPlan > 0 ? `⚠️ Plan discipline: "NO" selected ${noPlan} time(s). Wait for M15 BOS/MSS before entry.` : `✅ Plan discipline: Solid adherence to your trading plan.`,
-    mistakes > 0 ? `⚠️ Mistakes: Logged ${mistakes} time(s). Max 1–2 trades/day; stop after 1 win or 2 losses.` : `✅ Mistakes: Clean execution logged.`
+    `🤖 Auto AI Report — Win Rate: ${m.winRate.toFixed(1)}% | Profit Factor: ${m.profitFactor} | Net P/L: $${m.netPnl.toFixed(2)} (${m.netPctChange.toFixed(2)}%)`,
+    `📐 Expectancy: $${m.avgTradeDollar.toFixed(2)} (${m.expectancyPct.toFixed(2)}%) per trade | Risk/Trade: $${m.risk}`,
+    `🎯 Strategy Checklist: ${cStats.total} setups (${cStats.won}W / ${cStats.lost}L / ${cStats.be}BE)`,
+    noPlan > 0 ? `⚠️ Plan discipline: "NO" selected ${noPlan} time(s). Wait for confirmation before entry.` : `✅ Plan discipline: Following your plan.`,
+    mistakes > 0 ? `⚠️ Mistakes: Logged ${mistakes} time(s). Stick to max 1–2 trades/day and stop after 1 win or 2 losses.` : `✅ Mistakes: No mistakes flagged.`
   ];
   document.getElementById('botOutput').textContent = lines.join('\n');
 }
@@ -442,8 +524,7 @@ function saveSettings() {
   localStorage.setItem('mts_settings', JSON.stringify({ title, accountSize, risk }));
   document.getElementById('brandTitle').textContent = title;
   document.getElementById('pRisk').value = risk;
-  renderAccountSummary();
-  runAutoAiBot();
+  refreshAllViews();
 }
 
 function saveTransaction() {
@@ -480,47 +561,19 @@ function renderAccountSummary() {
   const currentBalance = s.accountSize + deposits - withdrawals + tradePnl;
 
   document.getElementById('accountSummaryBox').textContent =
-    `Account Size: $${s.accountSize.toFixed(2)} | Extra Deposits: +$${deposits.toFixed(2)} | Withdrawals: -$${withdrawals.toFixed(2)} | Trade P/L: $${tradePnl.toFixed(2)}\nEstimated Current Balance: $${currentBalance.toFixed(2)} | Risk/Trade: $${s.risk}`;
-}
-
-function renderDashboard() {
-  const trades = getData('mts_trades');
-  const reviews = getData('mts_reviews');
-  const plans = getData('mts_strategy_plans');
-  const wins = trades.filter(t => t.result === 'WIN').length;
-  const netPnl = trades.reduce((sum, t) => sum + (parseFloat(t.pnl) || 0), 0);
-
-  document.getElementById('dashStats').innerHTML = `
-    <div class="stat-card"><div class="stat-label">Total Trades</div><div class="stat-val">${trades.length}</div></div>
-    <div class="stat-card"><div class="stat-label">Wins</div><div class="stat-val">${wins}</div></div>
-    <div class="stat-card"><div class="stat-label">Net P/L ($)</div><div class="stat-val">$${netPnl.toFixed(2)}</div></div>
-  `;
-
-  document.getElementById('dashRecentTrades').innerHTML = trades.slice(0, 3).map(t => `
-    <div class="item-box">
-      <strong>${t.date} — ${t.pair} (${t.dir}) ${t.result}</strong> | $${t.pnl}
-      ${t.link ? `<br><a class="tv-link" href="${t.link}" target="_blank" rel="noopener noreferrer">📈 View Link</a>` : ''}
-    </div>
-  `).join('') || '<p style="color:#94a3b8;">No recent trades.</p>';
-
-  const latestR = reviews[0];
-  const latestSp = plans[0];
-  document.getElementById('dashLatestReview').innerHTML = `
-    ${latestSp ? `<div class="item-box"><strong>Strategy Plan:</strong> ${latestSp.name}</div>` : '<p style="color:#94a3b8;">No strategy plan saved.</p>'}
-    ${latestR ? `<div class="item-box"><strong>Latest Review (${latestR.date}):</strong> Plan: ${latestR.plan} | Risk: ${latestR.risk} | Mistake: ${latestR.mistake}</div>` : '<p style="color:#94a3b8;">No review saved.</p>'}
-  `;
+    `Account Size: $${s.accountSize.toFixed(2)} | Deposits: +$${deposits.toFixed(2)} | Withdrawals: -$${withdrawals.toFixed(2)} | Trade P/L: $${tradePnl.toFixed(2)}\nEstimated Current Balance: $${currentBalance.toFixed(2)} | Risk/Trade: $${s.risk}`;
 }
 
 function clearAllData() {
   if (!confirm('Reset all saved data for My Trading Story in this browser?')) return;
   ['mts_trades', 'mts_morning', 'mts_weekly', 'mts_plan', 'mts_goals', 'mts_reviews', 'mts_videos', 'mts_checklist_stats', 'mts_strategy_plans', 'mts_tx'].forEach(k => localStorage.removeItem(k));
-  refreshAllViews();
   renderTrades();
   renderSections();
   renderGoalsAndReviews();
   renderVideos();
   renderStrategyPlans();
   renderTransactions();
+  refreshAllViews();
 }
 
 function loadSettings() {
