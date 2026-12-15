@@ -1,12 +1,91 @@
+const i18n = {
+  en: {
+    tabs: {
+      dashboard: 'Dashboard',
+      journal: 'Trading Journal',
+      morning: 'Morning Analysis',
+      weekly: 'Weekly Analysis',
+      plan: 'Daily Trading Plan',
+      goals: 'Daily Goals & Review',
+      video: 'Video Studio',
+      coach: 'AI Coach',
+      settings: 'Settings'
+    },
+    hDashboard: 'Dashboard Overview',
+    hRecentTrades: 'Recent Trades',
+    hLatestReview: 'Latest Daily Review & Goal',
+    hJournal: 'Trading Journal',
+    hSavedTrades: 'Saved Trades History',
+    hMorning: 'Morning Analysis',
+    hSavedMorning: 'Saved Morning Analyses',
+    hWeekly: 'Weekly Analysis',
+    hSavedWeekly: 'Saved Weekly Analyses',
+    hPlan: 'Daily Trading Plan',
+    hSavedPlan: 'Saved Daily Plans',
+    hGoals: 'Morning Goals',
+    hReview: 'End-of-Day Review',
+    hVideo: 'Video Studio',
+    hCoach: 'AI Coach',
+    hSettings: 'Settings'
+  },
+  am: {
+    tabs: {
+      dashboard: 'ዳሽቦርድ',
+      journal: 'ትሬዲንግ ጆርናል',
+      morning: 'የጠዋት ትንታኔ',
+      weekly: 'የሳምንት ትንታኔ',
+      plan: 'ዕለታዊ የትሬድ ፕላን',
+      goals: 'ዕለታዊ ግብ እና ግምገማ',
+      video: 'ቪዲዮ ስቱዲዮ',
+      coach: 'AI አማካሪ (Coach)',
+      settings: 'ሴቲንግ (Settings)'
+    },
+    hDashboard: 'የዳሽቦርድ ማጠቃለያ',
+    hRecentTrades: 'የቅርብ ጊዜ ትሬዶች',
+    hLatestReview: 'የመጨረሻው ግምገማ እና ግብ',
+    hJournal: 'ትሬዲንግ ጆርናል',
+    hSavedTrades: 'የተቀመጡ ትሬዶች ታሪክ',
+    hMorning: 'የጠዋት ትንታኔ (Morning Analysis)',
+    hSavedMorning: 'የተቀመጡ የጠዋት ትንታኔዎች',
+    hWeekly: 'የሳምንት ትንታኔ (Weekly Analysis)',
+    hSavedWeekly: 'የተቀመጡ የሳምንት ትንታኔዎች',
+    hPlan: 'ዕለታዊ የትሬድ ፕላን (Daily Trading Plan)',
+    hSavedPlan: 'የተቀመጡ የዕለት ፕላኖች',
+    hGoals: 'የጠዋት ግቦች (Morning Goals)',
+    hReview: 'የቀን መጨረሻ ግምገማ (End-of-Day Review)',
+    hVideo: 'ቪዲዮ ስቱዲዮ (Video Studio)',
+    hCoach: 'AI አማካሪ (AI Coach)',
+    hSettings: 'ሴቲንግ (Settings)'
+  }
+};
+
+let currentLang = localStorage.getItem('mts_lang') || 'am';
+
+function applyLanguage() {
+  const dict = i18n[currentLang] || i18n.en;
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    const key = btn.getAttribute('data-tab');
+    if (dict.tabs[key]) btn.textContent = dict.tabs[key];
+  });
+  Object.keys(dict).forEach(id => {
+    if (id === 'tabs') return;
+    const el = document.getElementById(id);
+    if (el) el.textContent = dict[id];
+  });
+}
+
+function toggleLanguage() {
+  currentLang = currentLang === 'am' ? 'en' : 'am';
+  localStorage.setItem('mts_lang', currentLang);
+  applyLanguage();
+}
+
 function showTab(tabId, btn) {
   document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
   document.getElementById(tabId).classList.add('active');
   btn.classList.add('active');
-  if (tabId === 'dashboard' || tabId === 'analytics') {
-    renderDashboard();
-    renderAnalytics();
-  }
+  if (tabId === 'dashboard') renderDashboard();
 }
 
 function getData(key) {
@@ -23,7 +102,6 @@ function deleteItem(key, index, renderFn) {
   setData(key, arr);
   renderFn();
   renderDashboard();
-  renderAnalytics();
 }
 
 // 1. Trading Journal
@@ -52,7 +130,6 @@ function saveTrade() {
   });
   renderTrades();
   renderDashboard();
-  renderAnalytics();
 }
 
 function renderTrades() {
@@ -64,7 +141,7 @@ function renderTrades() {
       <strong>📅 ${t.date} | ${t.pair} (${t.dir}) — ${t.result}</strong><br>
       Entry: ${t.entry || '-'} | Exit: ${t.exit || '-'} | SL: ${t.sl || '-'} | TP: ${t.tp || '-'} | Lot: ${t.lot || '-'} | P/L: $${t.pnl}
       ${t.notes ? `<br>Notes: ${t.notes}` : ''}
-      ${t.link ? `<br><a class="tv-link" href="${t.link}" target="_blank" rel="noopener noreferrer">📈 Open TradingView Trade Link</a>` : ''}
+      ${t.link ? `<br><a class="tv-link" href="${t.link}" target="_blank" rel="noopener noreferrer">📈 Open TradingView Link</a>` : ''}
     </div>
   `).join('') || '<p style="color:#94a3b8;">No trades saved yet.</p>';
 }
@@ -172,7 +249,7 @@ function renderGoalsAndReviews() {
   document.getElementById('goalsList').innerHTML = getData('mts_goals').map((g, i) => `
     <div class="item-box">
       <button class="del-btn" onclick="deleteItem('mts_goals', ${i}, renderGoalsAndReviews)">Delete</button>
-      <strong>📅 ${g.date}</strong> | Max: ${g.max} | News Checked: ${g.news}<br>${g.goal}
+      <strong>📅 ${g.date}</strong> | Max: ${g.max} | News: ${g.news}<br>${g.goal}
     </div>
   `).join('') || '<p style="color:#94a3b8;">No morning goals saved yet.</p>';
 
@@ -180,7 +257,7 @@ function renderGoalsAndReviews() {
     <div class="item-box">
       <button class="del-btn" onclick="deleteItem('mts_reviews', ${i}, renderGoalsAndReviews)">Delete</button>
       <strong>📅 ${r.date}</strong><br>
-      Followed Plan: ${r.plan} | Risk Respected: ${r.risk}<br>
+      Plan: ${r.plan} | Risk: ${r.risk}<br>
       Mistakes: ${r.mistake} | Next Focus: ${r.improve}
     </div>
   `).join('') || '<p style="color:#94a3b8;">No daily reviews saved yet.</p>';
@@ -207,40 +284,14 @@ function renderVideos() {
   document.getElementById('videoList').innerHTML = getData('mts_videos').map((v, i) => `
     <div class="item-box">
       <button class="del-btn" onclick="deleteItem('mts_videos', ${i}, renderVideos)">Delete</button>
-      <strong>🎬 ${v.date} | [${v.category}] ${v.title || 'Untitled Log'}</strong>
+      <strong>🎬 ${v.date} | [${v.category}] ${v.title || 'Untitled'}</strong>
       ${v.notes ? `<br>${v.notes}` : ''}
       ${v.link ? `<br><a class="tv-link" href="${v.link}" target="_blank" rel="noopener noreferrer">▶ Open Link</a>` : ''}
     </div>
   `).join('') || '<p style="color:#94a3b8;">No video logs saved yet.</p>';
 }
 
-// 7. Analytics & 0. Dashboard
-function renderAnalytics() {
-  const trades = getData('mts_trades');
-  const total = trades.length;
-  const wins = trades.filter(t => t.result === 'WIN').length;
-  const netPnl = trades.reduce((sum, t) => sum + (parseFloat(t.pnl) || 0), 0);
-  const winRate = total ? ((wins / total) * 100).toFixed(1) : '0.0';
-
-  document.getElementById('analyticsSummary').innerHTML = `
-    <div class="stat-card"><div class="stat-label">Total Trades</div><div class="stat-val">${total}</div></div>
-    <div class="stat-card"><div class="stat-label">Win Rate</div><div class="stat-val">${winRate}%</div></div>
-    <div class="stat-card"><div class="stat-label">Net P/L ($)</div><div class="stat-val">$${netPnl.toFixed(2)}</div></div>
-  `;
-
-  const pairs = ['XAU/USD', 'EUR/USD', 'DXY', 'GBP/USD'];
-  document.getElementById('analyticsByPair').innerHTML = pairs.map(pair => {
-    const pTrades = trades.filter(t => t.pair === pair);
-    const pWins = pTrades.filter(t => t.result === 'WIN').length;
-    const pPnl = pTrades.reduce((s, t) => s + (parseFloat(t.pnl) || 0), 0);
-    return `
-      <div class="item-box">
-        <strong>${pair}</strong> — Trades: ${pTrades.length} | Wins: ${pWins} | P/L: $${pPnl.toFixed(2)}
-      </div>
-    `;
-  }).join('');
-}
-
+// 7. Dashboard
 function renderDashboard() {
   const trades = getData('mts_trades');
   const reviews = getData('mts_reviews');
@@ -249,49 +300,49 @@ function renderDashboard() {
   const netPnl = trades.reduce((sum, t) => sum + (parseFloat(t.pnl) || 0), 0);
 
   document.getElementById('dashStats').innerHTML = `
-    <div class="stat-card"><div class="stat-label">Logged Trades</div><div class="stat-val">${trades.length}</div></div>
+    <div class="stat-card"><div class="stat-label">Total Trades</div><div class="stat-val">${trades.length}</div></div>
     <div class="stat-card"><div class="stat-label">Wins</div><div class="stat-val">${wins}</div></div>
-    <div class="stat-card"><div class="stat-label">Total P/L ($)</div><div class="stat-val">$${netPnl.toFixed(2)}</div></div>
+    <div class="stat-card"><div class="stat-label">Net P/L ($)</div><div class="stat-val">$${netPnl.toFixed(2)}</div></div>
   `;
 
   document.getElementById('dashRecentTrades').innerHTML = trades.slice(0, 3).map(t => `
     <div class="item-box">
       <strong>${t.date} — ${t.pair} (${t.dir}) ${t.result}</strong> | $${t.pnl}
-      ${t.link ? `<br><a class="tv-link" href="${t.link}" target="_blank" rel="noopener noreferrer">📈 View Chart</a>` : ''}
+      ${t.link ? `<br><a class="tv-link" href="${t.link}" target="_blank" rel="noopener noreferrer">📈 View Link</a>` : ''}
     </div>
   `).join('') || '<p style="color:#94a3b8;">No recent trades.</p>';
 
   const latestR = reviews[0];
   const latestG = goals[0];
   document.getElementById('dashLatestReview').innerHTML = `
-    ${latestG ? `<div class="item-box"><strong>Latest Morning Goal (${latestG.date}):</strong><br>${latestG.goal || 'No text'} | Max: ${latestG.max}</div>` : '<p style="color:#94a3b8;">No goal yet.</p>'}
-    ${latestR ? `<div class="item-box"><strong>Latest Daily Review (${latestR.date}):</strong><br>Plan: ${latestR.plan} | Risk: ${latestR.risk} | Mistake: ${latestR.mistake}</div>` : '<p style="color:#94a3b8;">No review yet.</p>'}
+    ${latestG ? `<div class="item-box"><strong>Latest Goal (${latestG.date}):</strong><br>${latestG.goal || '-'} | Max: ${latestG.max}</div>` : '<p style="color:#94a3b8;">No goal yet.</p>'}
+    ${latestR ? `<div class="item-box"><strong>Latest Review (${latestR.date}):</strong><br>Plan: ${latestR.plan} | Risk: ${latestR.risk} | Mistake: ${latestR.mistake}</div>` : '<p style="color:#94a3b8;">No review yet.</p>'}
   `;
 }
 
-// 8. AI Trading Bot
-function runTradingBot() {
+// 8. AI Coach
+function runAiCoach() {
   const trades = getData('mts_trades');
   const reviews = getData('mts_reviews');
   const settings = JSON.parse(localStorage.getItem('mts_settings')) || { risk: 25 };
 
   if (!trades.length && !reviews.length) {
-    document.getElementById('botOutput').textContent = 'Add at least one trade or daily review first so I can analyze your execution.';
+    document.getElementById('coachOutput').textContent = 'Save a trade or daily review first so AI Coach can analyze your execution.';
     return;
   }
 
   const wins = trades.filter(t => t.result === 'WIN').length;
   const winRate = trades.length ? ((wins / trades.length) * 100).toFixed(1) : '0.0';
   const netPnl = trades.reduce((s, t) => s + (parseFloat(t.pnl) || 0), 0).toFixed(2);
-  const noPlanCount = reviews.filter(r => r.plan === 'NO').length;
-  const mistakeCount = reviews.filter(r => r.mistake === 'YES').length;
+  const noPlan = reviews.filter(r => r.plan === 'NO').length;
+  const mistakes = reviews.filter(r => r.mistake === 'YES').length;
 
-  let advice = `📊 Trades: ${trades.length} | Win Rate: ${winRate}% | Net P/L: $${netPnl} | Default Risk: $${settings.risk}\n\n`;
-  if (noPlanCount > 0) advice += `⚠️ You marked "NO" on following your trading plan ${noPlanCount} time(s). Focus on waiting for your 15m confirmation before entry.\n`;
-  if (mistakeCount > 0) advice += `⚠️ Mistakes were logged ${mistakeCount} time(s). Stick to 1–2 trades max and stop after 1 win or 2 losses.\n`;
-  if (noPlanCount === 0 && mistakeCount === 0) advice += `✅ Strong discipline! Keep protecting your $${settings.risk} per-trade risk and reviewing your TradingView links.\n`;
+  let report = `📊 Trades: ${trades.length} | Win Rate: ${winRate}% | Net P/L: $${netPnl} | Default Risk: $${settings.risk}\n\n`;
+  if (noPlan > 0) report += `• Plan discipline: You selected "NO" for following your plan ${noPlan} time(s). Wait for confirmation before entering.\n`;
+  if (mistakes > 0) report += `• Mistakes: Logged ${mistakes} time(s). Keep max 1–2 trades per day and stop after 1 win or 2 losses.\n`;
+  if (noPlan === 0 && mistakes === 0) report += `• Great discipline! Keep protecting your $${settings.risk} risk and checking your TradingView links.\n`;
 
-  document.getElementById('botOutput').textContent = advice;
+  document.getElementById('coachOutput').textContent = report;
 }
 
 // 9. Settings
@@ -305,14 +356,13 @@ function saveSettings() {
 }
 
 function clearAllData() {
-  if (!confirm('Are you sure you want to delete all saved trades, reviews, and logs from this browser?')) return;
+  if (!confirm('Delete all saved browser data for My Trading Story?')) return;
   ['mts_trades', 'mts_morning', 'mts_weekly', 'mts_plan', 'mts_goals', 'mts_reviews', 'mts_videos'].forEach(k => localStorage.removeItem(k));
   renderTrades();
   renderSections();
   renderGoalsAndReviews();
   renderVideos();
   renderDashboard();
-  renderAnalytics();
 }
 
 function loadSettings() {
@@ -327,10 +377,10 @@ function loadSettings() {
 
 window.addEventListener('DOMContentLoaded', () => {
   loadSettings();
+  applyLanguage();
   renderTrades();
   renderSections();
   renderGoalsAndReviews();
   renderVideos();
   renderDashboard();
-  renderAnalytics();
 });
