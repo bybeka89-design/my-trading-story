@@ -207,43 +207,62 @@ function renderStrategyPlans() {
     </div>
   `).join('') || '<p style="color:#94a3b8;">No strategy plan saved yet.</p>';
 }
-
 // Trading Journal
 function saveTrade() {
+  const entryLink = document.getElementById('tEntryLink')?.value.trim() || '';
+  const exitLink = document.getElementById('tExitLink')?.value.trim() || '';
+
   const trade = {
     date: new Date().toLocaleDateString(),
     isoDate: new Date().toISOString().slice(0, 10),
-    pair: document.getElementById('tPair').value,
-    dir: document.getElementById('tDir').value,
-    result: document.getElementById('tResult').value,
-    entry: document.getElementById('tEntry').value,
-    exit: document.getElementById('tExit').value,
-    sl: document.getElementById('tSl').value,
-    tp: document.getElementById('tTp').value,
-    lot: document.getElementById('tLot').value,
-    pnl: parseFloat(document.getElementById('tPnl').value) || 0,
-    link: document.getElementById('tLink').value.trim(),
-    notes: document.getElementById('tNotes').value.trim()
+    pair: document.getElementById('tPair')?.value || 'XAU/USD',
+    dir: document.getElementById('tDir')?.value || 'BUY',
+    result: document.getElementById('tResult')?.value || 'WIN',
+    entry: document.getElementById('tEntry')?.value || '',
+    exit: document.getElementById('tExit')?.value || '',
+    sl: document.getElementById('tSl')?.value || '',
+    tp: document.getElementById('tTp')?.value || '',
+    lot: document.getElementById('tLot')?.value || '',
+    pnl: parseFloat(document.getElementById('tPnl')?.value) || 0,
+    entryLink,
+    exitLink,
+    link: exitLink || entryLink,
+    notes: document.getElementById('tNotes')?.value.trim() || ''
   };
+
   const trades = getData('mts_trades');
   trades.unshift(trade);
   setData('mts_trades', trades);
-  ['tEntry', 'tExit', 'tSl', 'tTp', 'tLot', 'tPnl', 'tLink', 'tNotes'].forEach(id => document.getElementById(id).value = '');
+
+  ['tEntry', 'tExit', 'tSl', 'tTp', 'tLot', 'tPnl', 'tEntryLink', 'tExitLink', 'tNotes'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+
   renderTrades();
   refreshAllViews();
 }
 
 function renderTrades() {
-  document.getElementById('tradesList').innerHTML = getData('mts_trades').map((t, i) => `
-    <div class="item-box">
-      <button class="del-btn" onclick="deleteItem('mts_trades', ${i}, renderTrades)">Delete</button>
-      <strong>📅 ${t.date} | ${t.pair} (${t.dir}) — ${t.result}</strong><br>
-      Entry: ${t.entry || '-'} | Exit: ${t.exit || '-'} | SL: ${t.sl || '-'} | TP: ${t.tp || '-'} | Lot: ${t.lot || '-'} | P/L: $${t.pnl}
-      ${t.notes ? `<br>${t.notes}` : ''}
-      ${t.link ? `<br><a class="tv-link" href="${t.link}" target="_blank" rel="noopener noreferrer">📈 Open TradingView Link</a>` : ''}
-    </div>
-  `).join('') || '<p style="color:#94a3b8;">No trades saved yet.</p>';
+  const el = document.getElementById('tradesList');
+  if (!el) return;
+
+  el.innerHTML = getData('mts_trades').map((t, i) => {
+    const entryUrl = t.entryLink || '';
+    const exitUrl = t.exitLink || t.link || '';
+    return `
+      <div class="item-box">
+        <button class="del-btn" type="button" onclick="deleteItem('mts_trades', ${i}, renderTrades)">Delete</button>
+        <strong>📅 ${t.date} | ${t.pair} (${t.dir}) — ${t.result}</strong><br>
+        Entry: ${t.entry || '-'} | Exit: ${t.exit || '-'} | SL: ${t.sl || '-'} | TP: ${t.tp || '-'} | Lot: ${t.lot || '-'} | P/L: $${t.pnl}
+        ${t.notes ? `<br>${t.notes}` : ''}
+        ${entryUrl ? `<br><a class="tv-link" href="${entryUrl}" target="_blank" rel="noopener noreferrer">📸 Entry / Setup Link</a>` : ''}
+        ${exitUrl ? ` <a class="tv-link" href="${exitUrl}" target="_blank" rel="noopener noreferrer">🏁 Final / Exit Link</a>` : ''}
+      </div>
+    `;
+  }).join('') || '<p style="color:#94a3b8;">No trades saved yet.</p>';
 }
+
 
 // Morning, Weekly, Daily Plan
 function saveSection(type) {
