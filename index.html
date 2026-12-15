@@ -76,8 +76,7 @@
         </div>
       </div>
     </section>
-
-    <!-- 2. TRADING JOURNAL -->
+<!-- 2. TRADING JOURNAL -->
     <section id="journal" class="tab-content">
       <div class="card">
         <h2 id="hJournal">Trading Journal</h2>
@@ -110,9 +109,14 @@
           <label>Lot Size <input type="number" step="any" id="tLot" placeholder="0.10" /></label>
           <label>P/L ($) <input type="number" step="any" id="tPnl" placeholder="75.00" /></label>
         </div>
-        <label>TradingView Link
-          <input type="url" id="tLink" placeholder="https://www.tradingview.com/x/..." />
-        </label>
+        <div class="grid-2">
+          <label>Entry / Setup TradingView Link (Before / TP & SL)
+            <input type="url" id="tEntryLink" placeholder="https://www.tradingview.com/x/entry-link..." />
+          </label>
+          <label>Final / Exit TradingView Link (After Trade Closes)
+            <input type="url" id="tExitLink" placeholder="https://www.tradingview.com/x/final-link..." />
+          </label>
+        </div>
         <label>Notes
           <textarea id="tNotes" rows="2" placeholder="Setup, BOS, session notes..."></textarea>
         </label>
@@ -122,7 +126,8 @@
         <h3 id="hSavedTrades">Saved Trades History</h3>
         <div id="tradesList"></div>
       </div>
-    </section
+    </section>
+ 
 <!-- 3. STRATEGY CHECKLIST -->
     <section id="strategy" class="tab-content">
       <div class="card">
