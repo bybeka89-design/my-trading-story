@@ -77,7 +77,7 @@
     .coach-box { background: #09101f; border: 1px solid #334155; border-radius: 10px; padding: 16px; margin-top: 14px; white-space: pre-line; font-size: 14px; color: #e2e8f0; }
     .chart-box { background: #09101f; border: 1px solid #1e2e4a; border-radius: 10px; padding: 10px; }
     .video-player { width: 100%; max-height: 360px; margin-top: 14px; border-radius: 10px; background: #050a14; }
-    .tv-link { display: inline-block; margin-top: 8px; background: #1e293b; color: #facc15; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-weight: 600; }
+    .tv-link { display: inline-block; margin-top: 8px; margin-right: 6px; background: #1e293b; color: #facc15; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-weight: 600; }
     .tv-link:hover { background: #334155; }
     .del-btn { float: right; background: #ef4444; color: #fff; border: none; padding: 3px 8px; border-radius: 4px; cursor: pointer; font-size: 12px; }
   </style>
@@ -186,9 +186,14 @@
           <label>Lot Size <input type="number" step="any" id="tLot" placeholder="0.10" /></label>
           <label>P/L ($) <input type="number" step="any" id="tPnl" placeholder="75.00" /></label>
         </div>
-        <label>After Screenshot Link (TradingView)
-          <input type="url" id="tLink" placeholder="https://www.tradingview.com/x/..." />
-        </label>
+        <div class="grid-2">
+          <label>Before Screenshot Link (TradingView)
+            <input type="url" id="tBeforeLink" placeholder="https://www.tradingview.com/x/before..." />
+          </label>
+          <label>After Screenshot Link (TradingView)
+            <input type="url" id="tAfterLink" placeholder="https://www.tradingview.com/x/after..." />
+          </label>
+        </div>
         <label>Notes
           <textarea id="tNotes" rows="2" placeholder="Setup, BOS, session notes..."></textarea>
         </label>
@@ -265,7 +270,6 @@
         <div class="grid-5" id="checklistStats"></div>
       </div>
 
-      <!-- STRATEGY ANALYTICS DASHBOARD & CALENDAR (Profit Factor, Win/Loss Rate, Avg Win/Loss, Consistency %, Calendar) -->
       <div class="dash-bottom-grid">
         <div class="card">
           <h3>Strategy Performance & Consistency (%)</h3>
@@ -771,7 +775,6 @@
 
       const fullSetupTrades = logs.filter(x => x.fullSetup !== false).length;
       const ruleAdherence = total ? (fullSetupTrades / total) * 100 : 0;
-      // Strategy Consistency %: combines setup adherence + win performance
       const consistencyPct = total ? Math.min(100, Math.round(ruleAdherence * 0.5 + winRate * 0.5)) : 0;
 
       document.getElementById('checklistStats').innerHTML = `
@@ -874,8 +877,10 @@
       `).join('') || '<p style="color:#94a3b8;">No strategy plan saved yet.</p>';
     }
 
-    // Trading Journal (After Screenshot Link)
+    // Trading Journal (Before & After Screenshot Links)
     function saveTrade() {
+      const beforeLink = document.getElementById('tBeforeLink').value.trim();
+      const afterLink = document.getElementById('tAfterLink').value.trim();
       const trade = {
         date: new Date().toLocaleDateString(),
         isoDate: new Date().toISOString().slice(0, 10),
@@ -888,27 +893,34 @@
         tp: document.getElementById('tTp').value,
         lot: document.getElementById('tLot').value,
         pnl: parseFloat(document.getElementById('tPnl').value) || 0,
-        link: document.getElementById('tLink').value.trim(),
+        beforeLink,
+        afterLink,
+        link: afterLink || beforeLink,
         notes: document.getElementById('tNotes').value.trim()
       };
       const trades = getData('mts_trades');
       trades.unshift(trade);
       setData('mts_trades', trades);
-      ['tEntry', 'tExit', 'tSl', 'tTp', 'tLot', 'tPnl', 'tLink', 'tNotes'].forEach(id => document.getElementById(id).value = '');
+      ['tEntry', 'tExit', 'tSl', 'tTp', 'tLot', 'tPnl', 'tBeforeLink', 'tAfterLink', 'tNotes'].forEach(id => document.getElementById(id).value = '');
       renderTrades();
       refreshAllViews();
     }
 
     function renderTrades() {
-      document.getElementById('tradesList').innerHTML = getData('mts_trades').map((t, i) => `
-        <div class="item-box">
-          <button class="del-btn" onclick="deleteItem('mts_trades', ${i}, renderTrades)">Delete</button>
-          <strong>📅 ${t.date} | ${t.pair} (${t.dir}) — ${t.result}</strong><br>
-          Entry: ${t.entry || '-'} | Exit: ${t.exit || '-'} | SL: ${t.sl || '-'} | TP: ${t.tp || '-'} | Lot: ${t.lot || '-'} | P/L: $${t.pnl}
-          ${t.notes ? `<br>${t.notes}` : ''}
-          ${t.link ? `<br><a class="tv-link" href="${t.link}" target="_blank" rel="noopener noreferrer">🏁 After Screenshot Link</a>` : ''}
-        </div>
-      `).join('') || '<p style="color:#94a3b8;">No trades saved yet.</p>';
+      document.getElementById('tradesList').innerHTML = getData('mts_trades').map((t, i) => {
+        const bUrl = t.beforeLink || '';
+        const aUrl = t.afterLink || t.link || '';
+        return `
+          <div class="item-box">
+            <button class="del-btn" onclick="deleteItem('mts_trades', ${i}, renderTrades)">Delete</button>
+            <strong>📅 ${t.date} | ${t.pair} (${t.dir}) — ${t.result}</strong><br>
+            Entry: ${t.entry || '-'} | Exit: ${t.exit || '-'} | SL: ${t.sl || '-'} | TP: ${t.tp || '-'} | Lot: ${t.lot || '-'} | P/L: $${t.pnl}
+            ${t.notes ? `<br>${t.notes}` : ''}
+            ${bUrl ? `<br><a class="tv-link" href="${bUrl}" target="_blank" rel="noopener noreferrer">📸 Before Screenshot</a>` : ''}
+            ${aUrl ? `<a class="tv-link" href="${aUrl}" target="_blank" rel="noopener noreferrer">🏁 After Screenshot</a>` : ''}
+          </div>
+        `;
+      }).join('') || '<p style="color:#94a3b8;">No trades saved yet.</p>';
     }
 
     // Morning, Weekly, Daily Plan
@@ -1246,12 +1258,17 @@
 
       renderCalendarGrid(trades, m.accountSize);
 
-      document.getElementById('dashRecentTrades').innerHTML = trades.slice(0, 3).map(t => `
-        <div class="item-box">
-          <strong>${t.date} — ${t.pair} (${t.dir}) ${t.result}</strong> | $${t.pnl}
-          ${t.link ? `<br><a class="tv-link" href="${t.link}" target="_blank" rel="noopener noreferrer">🏁 After Screenshot</a>` : ''}
-        </div>
-      `).join('') || '<p style="color:#94a3b8;">No recent trades.</p>';
+      document.getElementById('dashRecentTrades').innerHTML = trades.slice(0, 3).map(t => {
+        const bUrl = t.beforeLink || '';
+        const aUrl = t.afterLink || t.link || '';
+        return `
+          <div class="item-box">
+            <strong>${t.date} — ${t.pair} (${t.dir}) ${t.result}</strong> | $${t.pnl}
+            ${bUrl ? `<br><a class="tv-link" href="${bUrl}" target="_blank" rel="noopener noreferrer">📸 Before</a>` : ''}
+            ${aUrl ? `<a class="tv-link" href="${aUrl}" target="_blank" rel="noopener noreferrer">🏁 After</a>` : ''}
+          </div>
+        `;
+      }).join('') || '<p style="color:#94a3b8;">No recent trades.</p>';
 
       const latestR = reviews[0];
       const latestSp = plans[0];
