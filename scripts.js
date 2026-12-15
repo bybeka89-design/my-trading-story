@@ -1,21 +1,61 @@
 const i18n = {
+  am: {
+    tabs: {
+      dashboard: 'ዳሽቦርድ',
+      journal: 'ትሬዲንግ ጆርናል',
+      strategy: 'ስትራቴጂ ቼክሊስት',
+      strategyPlan: 'የስትራቴጂ ፕላን',
+      morning: 'የጠዋት ትንታኔ',
+      weekly: 'የሳምንት ትንታኔ',
+      plan: 'ዕለታዊ የትሬድ ፕላን',
+      goals: 'ዕለታዊ ግብ እና ግምገማ',
+      video: 'ቪዲዮ ስቱዲዮ',
+      performance: 'ፐርፎርማንስ',
+      bot: 'AI ቦት',
+      settings: 'ሴቲንግ'
+    },
+    hDashboard: 'የዳሽቦርድ ማጠቃለያ',
+    hRecentTrades: 'የቅርብ ጊዜ ትሬዶች',
+    hLatestReview: 'የመጨረሻው ግምገማ እና ስትራቴጂ',
+    hJournal: 'ትሬዲንግ ጆርናል',
+    hSavedTrades: 'የተቀመጡ ትሬዶች ታሪክ',
+    hStrategy: 'ስትራቴጂ ቼክሊስት (D1 → H4 → Range Box → M15)',
+    hStrategyPlan: 'ማይ ትሬዲንግ ስቶሪ ስትራቴጂ ፕላን',
+    hMorning: 'የጠዋት ትንታኔ',
+    hSavedMorning: 'የተቀመጡ የጠዋት ትንታኔዎች',
+    hWeekly: 'የሳምንት ትንታኔ',
+    hSavedWeekly: 'የተቀመጡ የሳምንት ትንታኔዎች',
+    hPlan: 'ዕለታዊ የትሬድ ፕላን',
+    hSavedPlan: 'የተቀመጡ የዕለት ፕላኖች',
+    hGoals: 'የጠዋት ግቦች',
+    hReview: 'የቀን መጨረሻ ግምገማ',
+    hVideo: 'ቪዲዮ ስቱዲዮ (ቀጥታ ቅረጽ እና ሊንክ)',
+    hPerformance: 'ፐርፎርማንስ እና የስትራቴጂ ወጥነት',
+    hBot: 'AI ቦት (ራስ-ሰር የጆርናል እና ስትራቴጂ ተንታኝ)',
+    hSettings: 'ሴቲንግ እና የአካውንት ካፒታል'
+  },
   en: {
     tabs: {
       dashboard: 'Dashboard',
       journal: 'Trading Journal',
+      strategy: 'Strategy Checklist',
+      strategyPlan: 'Strategy Plan',
       morning: 'Morning Analysis',
       weekly: 'Weekly Analysis',
       plan: 'Daily Trading Plan',
       goals: 'Daily Goals & Review',
       video: 'Video Studio',
-      coach: 'AI Coach',
+      performance: 'Performance',
+      bot: 'AI Bot',
       settings: 'Settings'
     },
     hDashboard: 'Dashboard Overview',
     hRecentTrades: 'Recent Trades',
-    hLatestReview: 'Latest Daily Review & Goal',
+    hLatestReview: 'Latest Daily Review & Strategy',
     hJournal: 'Trading Journal',
     hSavedTrades: 'Saved Trades History',
+    hStrategy: 'Strategy Checklist (D1 → H4 → Range Box → M15)',
+    hStrategyPlan: 'My Trading Story Strategy Plan',
     hMorning: 'Morning Analysis',
     hSavedMorning: 'Saved Morning Analyses',
     hWeekly: 'Weekly Analysis',
@@ -24,42 +64,17 @@ const i18n = {
     hSavedPlan: 'Saved Daily Plans',
     hGoals: 'Morning Goals',
     hReview: 'End-of-Day Review',
-    hVideo: 'Video Studio',
-    hCoach: 'AI Coach',
-    hSettings: 'Settings'
-  },
-  am: {
-    tabs: {
-      dashboard: 'ዳሽቦርድ',
-      journal: 'ትሬዲንግ ጆርናል',
-      morning: 'የጠዋት ትንታኔ',
-      weekly: 'የሳምንት ትንታኔ',
-      plan: 'ዕለታዊ የትሬድ ፕላን',
-      goals: 'ዕለታዊ ግብ እና ግምገማ',
-      video: 'ቪዲዮ ስቱዲዮ',
-      coach: 'AI አማካሪ (Coach)',
-      settings: 'ሴቲንግ (Settings)'
-    },
-    hDashboard: 'የዳሽቦርድ ማጠቃለያ',
-    hRecentTrades: 'የቅርብ ጊዜ ትሬዶች',
-    hLatestReview: 'የመጨረሻው ግምገማ እና ግብ',
-    hJournal: 'ትሬዲንግ ጆርናል',
-    hSavedTrades: 'የተቀመጡ ትሬዶች ታሪክ',
-    hMorning: 'የጠዋት ትንታኔ (Morning Analysis)',
-    hSavedMorning: 'የተቀመጡ የጠዋት ትንታኔዎች',
-    hWeekly: 'የሳምንት ትንታኔ (Weekly Analysis)',
-    hSavedWeekly: 'የተቀመጡ የሳምንት ትንታኔዎች',
-    hPlan: 'ዕለታዊ የትሬድ ፕላን (Daily Trading Plan)',
-    hSavedPlan: 'የተቀመጡ የዕለት ፕላኖች',
-    hGoals: 'የጠዋት ግቦች (Morning Goals)',
-    hReview: 'የቀን መጨረሻ ግምገማ (End-of-Day Review)',
-    hVideo: 'ቪዲዮ ስቱዲዮ (Video Studio)',
-    hCoach: 'AI አማካሪ (AI Coach)',
-    hSettings: 'ሴቲንግ (Settings)'
+    hVideo: 'Video Studio (Live Record & Links)',
+    hPerformance: 'Performance & Strategy Consistency',
+    hBot: 'AI Bot (Auto Journal & Strategy Analyzer)',
+    hSettings: 'Settings & Account Capital'
   }
 };
 
 let currentLang = localStorage.getItem('mts_lang') || 'am';
+const choices = { d1: '', h4: '', range: '', m15: '', outcome: '' };
+let mediaRecorder = null;
+let recordedChunks = [];
 
 function applyLanguage() {
   const dict = i18n[currentLang] || i18n.en;
@@ -85,7 +100,7 @@ function showTab(tabId, btn) {
   document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
   document.getElementById(tabId).classList.add('active');
   btn.classList.add('active');
-  if (tabId === 'dashboard') renderDashboard();
+  refreshAllViews();
 }
 
 function getData(key) {
@@ -101,10 +116,100 @@ function deleteItem(key, index, renderFn) {
   arr.splice(index, 1);
   setData(key, arr);
   renderFn();
+  refreshAllViews();
+}
+
+// Strategy Checklist Selection & Evaluation
+function selectChoice(btn) {
+  const group = btn.getAttribute('data-group');
+  const val = btn.getAttribute('data-val');
+  document.querySelectorAll(`.choice-btn[data-group="${group}"]`).forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  choices[group] = val;
+  updateSetupBanner();
+}
+
+function updateSetupBanner() {
+  const banner = document.getElementById('setupStatusBox');
+  const validD1 = choices.d1 === 'Bullish ↑' || choices.d1 === 'Bearish ↓';
+  const validH4 = choices.h4 === 'At Support' || choices.h4 === 'At Resistance';
+  const validRange = choices.range === 'Premium' || choices.range === 'Discount';
+  const validM15 = choices.m15 === 'Yes, M15 confirmed';
+
+  if (validD1 && validH4 && validRange && validM15) {
+    banner.textContent = 'READY — FULL SETUP CONFIRMED';
+    banner.className = 'status-banner ready-banner';
+  } else {
+    banner.textContent = 'WAIT — NO TRADE';
+    banner.className = 'status-banner wait-banner';
+  }
+}
+
+function recordChecklistResult() {
+  const out = choices.outcome || 'Won';
+  const rVal = parseFloat(document.getElementById('cRewardR').value) || 0;
+  const stats = JSON.parse(localStorage.getItem('mts_checklist_stats')) || { total: 0, won: 0, lost: 0, be: 0, rSum: 0 };
+  stats.total += 1;
+  if (out === 'Won') { stats.won += 1; stats.rSum += rVal; }
+  else if (out === 'Lost') { stats.lost += 1; stats.rSum -= 1; }
+  else { stats.be += 1; }
+  localStorage.setItem('mts_checklist_stats', JSON.stringify(stats));
+  renderChecklistStats();
+  renderPerformance();
+}
+
+function logNoSetupLoss() {
+  const stats = JSON.parse(localStorage.getItem('mts_checklist_stats')) || { total: 0, won: 0, lost: 0, be: 0, rSum: 0 };
+  stats.total += 1;
+  stats.lost += 1;
+  stats.rSum -= 1;
+  localStorage.setItem('mts_checklist_stats', JSON.stringify(stats));
+  renderChecklistStats();
+  renderPerformance();
+}
+
+function clearChecklist() {
+  Object.keys(choices).forEach(k => choices[k] = '');
+  document.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+  updateSetupBanner();
+}
+
+function renderChecklistStats() {
+  const s = JSON.parse(localStorage.getItem('mts_checklist_stats')) || { total: 0, won: 0, lost: 0, be: 0, rSum: 0 };
+  const winRate = s.total ? Math.round((s.won / s.total) * 100) : 0;
+  document.getElementById('checklistStats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Total trades</div><div class="stat-val">${s.total}</div></div>
+    <div class="stat-card"><div class="stat-label">Win rate</div><div class="stat-val">${winRate}%</div></div>
+    <div class="stat-card"><div class="stat-label">Won</div><div class="stat-val">${s.won}</div></div>
+    <div class="stat-card"><div class="stat-label">Lost</div><div class="stat-val">${s.lost}</div></div>
+    <div class="stat-card"><div class="stat-label">Break even</div><div class="stat-val">${s.be}</div></div>
+  `;
+}
+
+// Standalone Strategy Plan
+function saveStrategyPlan() {
+  const name = document.getElementById('spName').value.trim();
+  const desc = document.getElementById('spDesc').value.trim();
+  if (!name && !desc) return;
+  const arr = getData('mts_strategy_plans');
+  arr.unshift({ date: new Date().toLocaleDateString(), name: name || 'My Trading Story Strategy Plan', desc });
+  setData('mts_strategy_plans', arr);
+  document.getElementById('spName').value = '';
+  document.getElementById('spDesc').value = '';
+  renderStrategyPlans();
   renderDashboard();
 }
 
-// 1. Trading Journal
+function renderStrategyPlans() {
+  document.getElementById('strategyPlanList').innerHTML = getData('mts_strategy_plans').map((p, i) => `
+    <div class="item-box">
+      <button class="del-btn" onclick="deleteItem('mts_strategy_plans', ${i}, renderStrategyPlans)">Delete</button>
+      <strong>📘 ${p.name}</strong> <span style="color:#94a3b8;">(${p.date})</span><br>${p.desc}
+    </div>
+  `).join('') || '<p style="color:#94a3b8;">No strategy plan saved yet.</p>';
+}
+
+// Trading Journal
 function saveTrade() {
   const trade = {
     date: new Date().toLocaleDateString(),
@@ -120,65 +225,44 @@ function saveTrade() {
     link: document.getElementById('tLink').value.trim(),
     notes: document.getElementById('tNotes').value.trim()
   };
-
   const trades = getData('mts_trades');
   trades.unshift(trade);
   setData('mts_trades', trades);
-
-  ['tEntry', 'tExit', 'tSl', 'tTp', 'tLot', 'tPnl', 'tLink', 'tNotes'].forEach(id => {
-    document.getElementById(id).value = '';
-  });
+  ['tEntry', 'tExit', 'tSl', 'tTp', 'tLot', 'tPnl', 'tLink', 'tNotes'].forEach(id => document.getElementById(id).value = '');
   renderTrades();
-  renderDashboard();
+  refreshAllViews();
 }
 
 function renderTrades() {
-  const list = document.getElementById('tradesList');
-  const trades = getData('mts_trades');
-  list.innerHTML = trades.map((t, i) => `
+  document.getElementById('tradesList').innerHTML = getData('mts_trades').map((t, i) => `
     <div class="item-box">
       <button class="del-btn" onclick="deleteItem('mts_trades', ${i}, renderTrades)">Delete</button>
       <strong>📅 ${t.date} | ${t.pair} (${t.dir}) — ${t.result}</strong><br>
       Entry: ${t.entry || '-'} | Exit: ${t.exit || '-'} | SL: ${t.sl || '-'} | TP: ${t.tp || '-'} | Lot: ${t.lot || '-'} | P/L: $${t.pnl}
-      ${t.notes ? `<br>Notes: ${t.notes}` : ''}
+      ${t.notes ? `<br>${t.notes}` : ''}
       ${t.link ? `<br><a class="tv-link" href="${t.link}" target="_blank" rel="noopener noreferrer">📈 Open TradingView Link</a>` : ''}
     </div>
   `).join('') || '<p style="color:#94a3b8;">No trades saved yet.</p>';
 }
 
-// 2, 3, 4. Morning, Weekly, Daily Plan
+// Morning, Weekly, Daily Plan
 function saveSection(type) {
   const date = new Date().toLocaleDateString();
   if (type === 'morning') {
     const arr = getData('mts_morning');
-    arr.unshift({
-      date,
-      bias: document.getElementById('mBias').value,
-      session: document.getElementById('mSession').value,
-      notes: document.getElementById('mNotes').value.trim(),
-      link: document.getElementById('mLink').value.trim()
-    });
+    arr.unshift({ date, bias: document.getElementById('mBias').value, session: document.getElementById('mSession').value, notes: document.getElementById('mNotes').value.trim(), link: document.getElementById('mLink').value.trim() });
     setData('mts_morning', arr);
     document.getElementById('mNotes').value = '';
     document.getElementById('mLink').value = '';
   } else if (type === 'weekly') {
     const arr = getData('mts_weekly');
-    arr.unshift({
-      date,
-      notes: document.getElementById('wNotes').value.trim(),
-      link: document.getElementById('wLink').value.trim()
-    });
+    arr.unshift({ date, notes: document.getElementById('wNotes').value.trim(), link: document.getElementById('wLink').value.trim() });
     setData('mts_weekly', arr);
     document.getElementById('wNotes').value = '';
     document.getElementById('wLink').value = '';
   } else if (type === 'plan') {
     const arr = getData('mts_plan');
-    arr.unshift({
-      date,
-      pair: document.getElementById('pPair').value,
-      risk: document.getElementById('pRisk').value,
-      notes: document.getElementById('pNotes').value.trim()
-    });
+    arr.unshift({ date, pair: document.getElementById('pPair').value, risk: document.getElementById('pRisk').value, notes: document.getElementById('pNotes').value.trim() });
     setData('mts_plan', arr);
     document.getElementById('pNotes').value = '';
   }
@@ -189,36 +273,31 @@ function renderSections() {
   document.getElementById('morningList').innerHTML = getData('mts_morning').map((m, i) => `
     <div class="item-box">
       <button class="del-btn" onclick="deleteItem('mts_morning', ${i}, renderSections)">Delete</button>
-      <strong>📅 ${m.date} | Bias: ${m.bias} (${m.session})</strong><br>${m.notes}
-      ${m.link ? `<br><a class="tv-link" href="${m.link}" target="_blank" rel="noopener noreferrer">📈 Open TradingView Link</a>` : ''}
+      <strong>📅 ${m.date} | ${m.bias} (${m.session})</strong><br>${m.notes}
+      ${m.link ? `<br><a class="tv-link" href="${m.link}" target="_blank" rel="noopener noreferrer">📈 Open Link</a>` : ''}
     </div>
-  `).join('') || '<p style="color:#94a3b8;">No morning analysis saved yet.</p>';
+  `).join('') || '<p style="color:#94a3b8;">No morning analysis yet.</p>';
 
   document.getElementById('weeklyList').innerHTML = getData('mts_weekly').map((w, i) => `
     <div class="item-box">
       <button class="del-btn" onclick="deleteItem('mts_weekly', ${i}, renderSections)">Delete</button>
       <strong>📅 ${w.date}</strong><br>${w.notes}
-      ${w.link ? `<br><a class="tv-link" href="${w.link}" target="_blank" rel="noopener noreferrer">📈 Open Weekly Chart</a>` : ''}
+      ${w.link ? `<br><a class="tv-link" href="${w.link}" target="_blank" rel="noopener noreferrer">📈 Open Link</a>` : ''}
     </div>
-  `).join('') || '<p style="color:#94a3b8;">No weekly analysis saved yet.</p>';
+  `).join('') || '<p style="color:#94a3b8;">No weekly analysis yet.</p>';
 
   document.getElementById('planList').innerHTML = getData('mts_plan').map((p, i) => `
     <div class="item-box">
       <button class="del-btn" onclick="deleteItem('mts_plan', ${i}, renderSections)">Delete</button>
-      <strong>📅 ${p.date} | Focus: ${p.pair} | Risk: $${p.risk}</strong><br>${p.notes}
+      <strong>📅 ${p.date} | ${p.pair} | Risk: $${p.risk}</strong><br>${p.notes}
     </div>
-  `).join('') || '<p style="color:#94a3b8;">No daily plan saved yet.</p>';
+  `).join('') || '<p style="color:#94a3b8;">No daily plan yet.</p>';
 }
 
-// 5. Morning Goals & Daily Review
+// Morning Goals & Daily Review
 function saveMorningGoal() {
   const arr = getData('mts_goals');
-  arr.unshift({
-    date: new Date().toLocaleDateString(),
-    goal: document.getElementById('gTrade').value.trim(),
-    max: document.getElementById('gMaxTrades').value,
-    news: document.getElementById('gNews').value
-  });
+  arr.unshift({ date: new Date().toLocaleDateString(), goal: document.getElementById('gTrade').value.trim(), max: document.getElementById('gMaxTrades').value, news: document.getElementById('gNews').value });
   setData('mts_goals', arr);
   document.getElementById('gTrade').value = '';
   document.getElementById('gMaxTrades').selectedIndex = 0;
@@ -229,13 +308,7 @@ function saveMorningGoal() {
 
 function saveDailyReview() {
   const arr = getData('mts_reviews');
-  arr.unshift({
-    date: new Date().toLocaleDateString(),
-    plan: document.getElementById('rPlan').value,
-    risk: document.getElementById('rRisk').value,
-    mistake: document.getElementById('rMistake').value,
-    improve: document.getElementById('rImprove').value
-  });
+  arr.unshift({ date: new Date().toLocaleDateString(), plan: document.getElementById('rPlan').value, risk: document.getElementById('rRisk').value, mistake: document.getElementById('rMistake').value, improve: document.getElementById('rImprove').value });
   setData('mts_reviews', arr);
   document.getElementById('rPlan').selectedIndex = 0;
   document.getElementById('rRisk').selectedIndex = 0;
@@ -251,32 +324,49 @@ function renderGoalsAndReviews() {
       <button class="del-btn" onclick="deleteItem('mts_goals', ${i}, renderGoalsAndReviews)">Delete</button>
       <strong>📅 ${g.date}</strong> | Max: ${g.max} | News: ${g.news}<br>${g.goal}
     </div>
-  `).join('') || '<p style="color:#94a3b8;">No morning goals saved yet.</p>';
+  `).join('') || '<p style="color:#94a3b8;">No goals saved yet.</p>';
 
   document.getElementById('reviewsList').innerHTML = getData('mts_reviews').map((r, i) => `
     <div class="item-box">
       <button class="del-btn" onclick="deleteItem('mts_reviews', ${i}, renderGoalsAndReviews)">Delete</button>
-      <strong>📅 ${r.date}</strong><br>
-      Plan: ${r.plan} | Risk: ${r.risk}<br>
-      Mistakes: ${r.mistake} | Next Focus: ${r.improve}
+      <strong>📅 ${r.date}</strong><br>Plan: ${r.plan} | Risk: ${r.risk} | Mistake: ${r.mistake} | Next: ${r.improve}
     </div>
-  `).join('') || '<p style="color:#94a3b8;">No daily reviews saved yet.</p>';
+  `).join('') || '<p style="color:#94a3b8;">No reviews saved yet.</p>';
 }
 
-// 6. Video Studio
+// Video Studio Live Screen Recorder + Links
+async function startScreenRecord() {
+  try {
+    const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
+    recordedChunks = [];
+    mediaRecorder = new MediaRecorder(stream);
+    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(recordedChunks, { type: 'video/webm' });
+      const url = URL.createObjectURL(blob);
+      const vid = document.getElementById('liveRecorderPreview');
+      vid.src = url;
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `my-trading-story-${Date.now()}.webm`;
+      a.click();
+    };
+    mediaRecorder.start();
+  } catch (err) {
+    alert('Screen recording cancelled or not supported on this device.');
+  }
+}
+
+function stopScreenRecord() {
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
+}
+
 function saveVideoLog() {
   const arr = getData('mts_videos');
-  arr.unshift({
-    date: new Date().toLocaleDateString(),
-    category: document.getElementById('vCategory').value,
-    title: document.getElementById('vTitle').value.trim(),
-    link: document.getElementById('vLink').value.trim(),
-    notes: document.getElementById('vNotes').value.trim()
-  });
+  arr.unshift({ date: new Date().toLocaleDateString(), category: document.getElementById('vCategory').value, title: document.getElementById('vTitle').value.trim(), link: document.getElementById('vLink').value.trim() });
   setData('mts_videos', arr);
   document.getElementById('vTitle').value = '';
   document.getElementById('vLink').value = '';
-  document.getElementById('vNotes').value = '';
   renderVideos();
 }
 
@@ -284,18 +374,119 @@ function renderVideos() {
   document.getElementById('videoList').innerHTML = getData('mts_videos').map((v, i) => `
     <div class="item-box">
       <button class="del-btn" onclick="deleteItem('mts_videos', ${i}, renderVideos)">Delete</button>
-      <strong>🎬 ${v.date} | [${v.category}] ${v.title || 'Untitled'}</strong>
-      ${v.notes ? `<br>${v.notes}` : ''}
-      ${v.link ? `<br><a class="tv-link" href="${v.link}" target="_blank" rel="noopener noreferrer">▶ Open Link</a>` : ''}
+      <strong>🎬 ${v.date} | [${v.category}] ${v.title || 'Log'}</strong>
+      ${v.link ? `<br><a class="tv-link" href="${v.link}" target="_blank" rel="noopener noreferrer">▶ Open Video / TradingView</a>` : ''}
     </div>
-  `).join('') || '<p style="color:#94a3b8;">No video logs saved yet.</p>';
+  `).join('') || '<p style="color:#94a3b8;">No video logs yet.</p>';
 }
 
-// 7. Dashboard
+// Performance & Auto AI Bot
+function renderPerformance() {
+  const trades = getData('mts_trades');
+  const cStats = JSON.parse(localStorage.getItem('mts_checklist_stats')) || { total: 0, won: 0, lost: 0, be: 0, rSum: 0 };
+  const wins = trades.filter(t => t.result === 'WIN').length;
+  const winRate = trades.length ? ((wins / trades.length) * 100).toFixed(1) : '0.0';
+  const netPnl = trades.reduce((s, t) => s + (parseFloat(t.pnl) || 0), 0);
+  const stratWinRate = cStats.total ? Math.round((cStats.won / cStats.total) * 100) : 0;
+
+  document.getElementById('perfStats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Journal Win Rate</div><div class="stat-val">${winRate}%</div></div>
+    <div class="stat-card"><div class="stat-label">Strategy Win Rate</div><div class="stat-val">${stratWinRate}%</div></div>
+    <div class="stat-card"><div class="stat-label">Journal Net P/L ($)</div><div class="stat-val">$${netPnl.toFixed(2)}</div></div>
+  `;
+
+  const consistencyMsg = stratWinRate >= 50
+    ? 'Strategy Consistency: Strong / On Track'
+    : 'Strategy Consistency: Needs stricter confirmation (D1 + H4 + Range Box + M15 BOS/MSS)';
+
+  document.getElementById('perfStrategyBox').textContent =
+    `${consistencyMsg}\nChecklist Trades: ${cStats.total} | Won: ${cStats.won} | Lost: ${cStats.lost} | BE: ${cStats.be} | Net R: ${cStats.rSum.toFixed(2)}R`;
+
+  const pairs = ['XAU/USD', 'EUR/USD', 'DXY', 'GBP/USD'];
+  document.getElementById('perfByPair').innerHTML = pairs.map(pair => {
+    const pTrades = trades.filter(t => t.pair === pair);
+    const pWins = pTrades.filter(t => t.result === 'WIN').length;
+    const pPnl = pTrades.reduce((s, t) => s + (parseFloat(t.pnl) || 0), 0);
+    return `<div class="item-box"><strong>${pair}</strong> — Trades: ${pTrades.length} | Wins: ${pWins} | P/L: $${pPnl.toFixed(2)}</div>`;
+  }).join('');
+}
+
+function runAutoAiBot() {
+  const trades = getData('mts_trades');
+  const reviews = getData('mts_reviews');
+  const cStats = JSON.parse(localStorage.getItem('mts_checklist_stats')) || { total: 0, won: 0, lost: 0, be: 0 };
+  const s = JSON.parse(localStorage.getItem('mts_settings')) || { accountSize: 5000, risk: 25 };
+
+  const wins = trades.filter(t => t.result === 'WIN').length;
+  const winRate = trades.length ? ((wins / trades.length) * 100).toFixed(1) : '0.0';
+  const netPnl = trades.reduce((s, t) => s + (parseFloat(t.pnl) || 0), 0).toFixed(2);
+  const noPlan = reviews.filter(r => r.plan === 'NO').length;
+  const mistakes = reviews.filter(r => r.mistake === 'YES').length;
+  const stratWr = cStats.total ? Math.round((cStats.won / cStats.total) * 100) : 0;
+
+  const lines = [
+    `🤖 Auto AI Report — Account: $${s.accountSize} | Risk/Trade: $${s.risk}`,
+    `📈 Journal: ${trades.length} trades | Win Rate: ${winRate}% | Net P/L: $${netPnl}`,
+    `🎯 Strategy Checklist: ${cStats.total} setups | Win Rate: ${stratWr}% (${cStats.won}W / ${cStats.lost}L / ${cStats.be}BE)`,
+    noPlan > 0 ? `⚠️ Plan discipline: "NO" selected ${noPlan} time(s). Wait for M15 BOS/MSS before entry.` : `✅ Plan discipline: Solid adherence to your trading plan.`,
+    mistakes > 0 ? `⚠️ Mistakes: Logged ${mistakes} time(s). Max 1–2 trades/day; stop after 1 win or 2 losses.` : `✅ Mistakes: Clean execution logged.`
+  ];
+  document.getElementById('botOutput').textContent = lines.join('\n');
+}
+
+// Settings, Account Size, Deposits & Withdrawals
+function saveSettings() {
+  const title = document.getElementById('sTitle').value.trim() || 'My Trading Story';
+  const accountSize = parseFloat(document.getElementById('sAccountSize').value) || 0;
+  const risk = parseFloat(document.getElementById('sRisk').value) || 25;
+  localStorage.setItem('mts_settings', JSON.stringify({ title, accountSize, risk }));
+  document.getElementById('brandTitle').textContent = title;
+  document.getElementById('pRisk').value = risk;
+  renderAccountSummary();
+  runAutoAiBot();
+}
+
+function saveTransaction() {
+  const type = document.getElementById('txType').value;
+  const amount = parseFloat(document.getElementById('txAmount').value) || 0;
+  const note = document.getElementById('txNote').value.trim();
+  if (!amount) return;
+  const arr = getData('mts_tx');
+  arr.unshift({ date: new Date().toLocaleDateString(), type, amount, note });
+  setData('mts_tx', arr);
+  document.getElementById('txAmount').value = '';
+  document.getElementById('txNote').value = '';
+  renderTransactions();
+  renderAccountSummary();
+}
+
+function renderTransactions() {
+  document.getElementById('transactionsList').innerHTML = getData('mts_tx').map((tx, i) => `
+    <div class="item-box">
+      <button class="del-btn" onclick="deleteItem('mts_tx', ${i}, renderTransactions)">Delete</button>
+      <strong>${tx.type === 'Deposit' ? '➕ Deposit' : '➖ Withdrawal'} — $${tx.amount.toFixed(2)}</strong> (${tx.date})
+      ${tx.note ? `<br>${tx.note}` : ''}
+    </div>
+  `).join('') || '<p style="color:#94a3b8;">No deposits or withdrawals recorded yet.</p>';
+}
+
+function renderAccountSummary() {
+  const s = JSON.parse(localStorage.getItem('mts_settings')) || { accountSize: 5000, risk: 25 };
+  const tx = getData('mts_tx');
+  const trades = getData('mts_trades');
+  const deposits = tx.filter(x => x.type === 'Deposit').reduce((a, b) => a + b.amount, 0);
+  const withdrawals = tx.filter(x => x.type === 'Withdrawal').reduce((a, b) => a + b.amount, 0);
+  const tradePnl = trades.reduce((a, b) => a + (parseFloat(b.pnl) || 0), 0);
+  const currentBalance = s.accountSize + deposits - withdrawals + tradePnl;
+
+  document.getElementById('accountSummaryBox').textContent =
+    `Account Size: $${s.accountSize.toFixed(2)} | Extra Deposits: +$${deposits.toFixed(2)} | Withdrawals: -$${withdrawals.toFixed(2)} | Trade P/L: $${tradePnl.toFixed(2)}\nEstimated Current Balance: $${currentBalance.toFixed(2)} | Risk/Trade: $${s.risk}`;
+}
+
 function renderDashboard() {
   const trades = getData('mts_trades');
   const reviews = getData('mts_reviews');
-  const goals = getData('mts_goals');
+  const plans = getData('mts_strategy_plans');
   const wins = trades.filter(t => t.result === 'WIN').length;
   const netPnl = trades.reduce((sum, t) => sum + (parseFloat(t.pnl) || 0), 0);
 
@@ -313,56 +504,23 @@ function renderDashboard() {
   `).join('') || '<p style="color:#94a3b8;">No recent trades.</p>';
 
   const latestR = reviews[0];
-  const latestG = goals[0];
+  const latestSp = plans[0];
   document.getElementById('dashLatestReview').innerHTML = `
-    ${latestG ? `<div class="item-box"><strong>Latest Goal (${latestG.date}):</strong><br>${latestG.goal || '-'} | Max: ${latestG.max}</div>` : '<p style="color:#94a3b8;">No goal yet.</p>'}
-    ${latestR ? `<div class="item-box"><strong>Latest Review (${latestR.date}):</strong><br>Plan: ${latestR.plan} | Risk: ${latestR.risk} | Mistake: ${latestR.mistake}</div>` : '<p style="color:#94a3b8;">No review yet.</p>'}
+    ${latestSp ? `<div class="item-box"><strong>Strategy Plan:</strong> ${latestSp.name}</div>` : '<p style="color:#94a3b8;">No strategy plan saved.</p>'}
+    ${latestR ? `<div class="item-box"><strong>Latest Review (${latestR.date}):</strong> Plan: ${latestR.plan} | Risk: ${latestR.risk} | Mistake: ${latestR.mistake}</div>` : '<p style="color:#94a3b8;">No review saved.</p>'}
   `;
 }
 
-// 8. AI Coach
-function runAiCoach() {
-  const trades = getData('mts_trades');
-  const reviews = getData('mts_reviews');
-  const settings = JSON.parse(localStorage.getItem('mts_settings')) || { risk: 25 };
-
-  if (!trades.length && !reviews.length) {
-    document.getElementById('coachOutput').textContent = 'Save a trade or daily review first so AI Coach can analyze your execution.';
-    return;
-  }
-
-  const wins = trades.filter(t => t.result === 'WIN').length;
-  const winRate = trades.length ? ((wins / trades.length) * 100).toFixed(1) : '0.0';
-  const netPnl = trades.reduce((s, t) => s + (parseFloat(t.pnl) || 0), 0).toFixed(2);
-  const noPlan = reviews.filter(r => r.plan === 'NO').length;
-  const mistakes = reviews.filter(r => r.mistake === 'YES').length;
-
-  let report = `📊 Trades: ${trades.length} | Win Rate: ${winRate}% | Net P/L: $${netPnl} | Default Risk: $${settings.risk}\n\n`;
-  if (noPlan > 0) report += `• Plan discipline: You selected "NO" for following your plan ${noPlan} time(s). Wait for confirmation before entering.\n`;
-  if (mistakes > 0) report += `• Mistakes: Logged ${mistakes} time(s). Keep max 1–2 trades per day and stop after 1 win or 2 losses.\n`;
-  if (noPlan === 0 && mistakes === 0) report += `• Great discipline! Keep protecting your $${settings.risk} risk and checking your TradingView links.\n`;
-
-  document.getElementById('coachOutput').textContent = report;
-}
-
-// 9. Settings
-function saveSettings() {
-  const title = document.getElementById('sTitle').value.trim() || 'My Trading Story';
-  const risk = parseFloat(document.getElementById('sRisk').value) || 25;
-  localStorage.setItem('mts_settings', JSON.stringify({ title, risk }));
-  document.getElementById('brandTitle').textContent = title;
-  document.getElementById('pRisk').value = risk;
-  alert('Settings saved!');
-}
-
 function clearAllData() {
-  if (!confirm('Delete all saved browser data for My Trading Story?')) return;
-  ['mts_trades', 'mts_morning', 'mts_weekly', 'mts_plan', 'mts_goals', 'mts_reviews', 'mts_videos'].forEach(k => localStorage.removeItem(k));
+  if (!confirm('Reset all saved data for My Trading Story in this browser?')) return;
+  ['mts_trades', 'mts_morning', 'mts_weekly', 'mts_plan', 'mts_goals', 'mts_reviews', 'mts_videos', 'mts_checklist_stats', 'mts_strategy_plans', 'mts_tx'].forEach(k => localStorage.removeItem(k));
+  refreshAllViews();
   renderTrades();
   renderSections();
   renderGoalsAndReviews();
   renderVideos();
-  renderDashboard();
+  renderStrategyPlans();
+  renderTransactions();
 }
 
 function loadSettings() {
@@ -370,9 +528,18 @@ function loadSettings() {
   if (s) {
     document.getElementById('brandTitle').textContent = s.title || 'My Trading Story';
     document.getElementById('sTitle').value = s.title || 'My Trading Story';
-    document.getElementById('sRisk').value = s.risk || 25;
-    document.getElementById('pRisk').value = s.risk || 25;
+    document.getElementById('sAccountSize').value = s.accountSize ?? 5000;
+    document.getElementById('sRisk').value = s.risk ?? 25;
+    document.getElementById('pRisk').value = s.risk ?? 25;
   }
+}
+
+function refreshAllViews() {
+  renderDashboard();
+  renderChecklistStats();
+  renderPerformance();
+  renderAccountSummary();
+  runAutoAiBot();
 }
 
 window.addEventListener('DOMContentLoaded', () => {
@@ -382,5 +549,7 @@ window.addEventListener('DOMContentLoaded', () => {
   renderSections();
   renderGoalsAndReviews();
   renderVideos();
-  renderDashboard();
+  renderStrategyPlans();
+  renderTransactions();
+  refreshAllViews();
 });
