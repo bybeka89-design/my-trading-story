@@ -1,902 +1,734 @@
-const STORE = {
-  lang: "mts_ws_lang_v1",
-  trades: "mts_ws_trades_v1",
-  morning: "mts_ws_morning_v1",
-  weekly: "mts_ws_weekly_v1",
-  plan: "mts_ws_plan_v1",
-  goals: "mts_ws_goals_v1",
-  review: "mts_ws_review_v1",
-  mt5: "mts_ws_mt5_v1",
-  config: "mts_ws_config_v1",
-  auth: "mts_ws_auth_v1"
-};
-
-const LABELS = {
-  en: {
-    appTitle: "My Trading Story",
-    navDashboard: "Dashboard",
-    navMorning: "Morning Analysis",
-    navWeekly: "Weekly Analysis",
-    navPlan: "Daily Trading Plan",
-    navStudio: "Video Studio",
-    navJournal: "Trading Journal",
-    navAnalytics: "Performance Analytics",
-    navGoals: "Daily Goals",
-    navCoach: "AI Trading Coach",
-    navSettings: "Settings",
-    dashHeading: "Trading Command Dashboard",
-    morningHeading: "Daily Morning Market Analysis",
-    weeklyHeading: "Weekly Market Analysis",
-    planHeading: "Automatic & Editable Daily Trading Plan",
-    studioHeading: "Video Recording Studio (Screen + Webcam + Mic)",
-    journalHeading: "Trading Journal & MetaTrader 5 Sync",
-    analyticsHeading: "Performance Analytics",
-    goalsHeading: "Daily Goals & End-of-Day Review",
-    coachHeading: "AI Trading Coach",
-    settingsHeading: "Account, Cloud Sync & Settings"
-  },
+const i18n = {
   am: {
-    appTitle: "የኔ የትሬዲንግ ታሪክ (My Trading Story)",
-    navDashboard: "ዳሽቦርድ",
-    navMorning: "የጠዋት ትንተና",
-    navWeekly: "ሳምንታዊ ትንተና",
-    navPlan: "ዕለታዊ ትሬዲንግ ፕላን",
-    navStudio: "ቪዲዮ ስቱዲዮ",
-    navJournal: "ትሬዲንግ ጆርናል",
-    navAnalytics: "የአፈጻጸም ትንተና",
-    navGoals: "ዕለታዊ ግቦች",
-    navCoach: "AI ትሬዲንግ ኮች",
-    navSettings: "ሴቲንግ",
-    dashHeading: "የትሬዲንግ ዋና ዳሽቦርድ",
-    morningHeading: "ዕለታዊ የጠዋት የገበያ ትንተና (Morning Analysis)",
-    weeklyHeading: "ሳምንታዊ የገበያ ትንተና (Weekly Analysis)",
-    planHeading: "ዕለታዊ ትሬዲንግ ፕላን (Daily Trading Plan)",
-    studioHeading: "የቪዲዮ መቅረጫ ስቱዲዮ (Screen + Webcam + Mic)",
-    journalHeading: "ትሬዲንግ ጆርናል እና MetaTrader 5 ማመሳሰል",
-    analyticsHeading: "የአፈጻጸም ትንተና (Performance Analytics)",
-    goalsHeading: "ዕለታዊ ግቦች እና የቀን መጨረሻ ግምገማ",
-    coachHeading: "AI ትሬዲንግ ኮች (AI Trading Coach)",
-    settingsHeading: "አካውንት፣ ክላውድ ማመሳሰል እና ሴቲንግ"
+    tabs: {
+      dashboard: 'ዳሽቦርድ',
+      journal: 'ትሬዲንግ ጆርናል',
+      strategy: 'ስትራቴጂ ቼክሊስት',
+      strategyPlan: 'የስትራቴጂ ፕላን',
+      morning: 'የጠዋት ትንታኔ',
+      weekly: 'የሳምንት ትንታኔ',
+      plan: 'ዕለታዊ የትሬድ ፕላን',
+      goals: 'ዕለታዊ ግብ እና ግምገማ',
+      video: 'ቪዲዮ ስቱዲዮ',
+      performance: 'ፐርፎርማንስ',
+      bot: 'AI ቦት',
+      settings: 'ሴቲንግ'
+    },
+    hPerformanceSummary: 'የፐርፎርማንስ ማጠቃለያ (Performance)',
+    hRecentTrades: 'የቅርብ ጊዜ ትሬዶች',
+    hLatestReview: 'የመጨረሻው ግምገማ እና ስትራቴጂ',
+    hJournal: 'ትሬዲንግ ጆርናል',
+    hSavedTrades: 'የተቀመጡ ትሬዶች ታሪክ',
+    hStrategy: 'ስትራቴጂ ቼክሊስት (D1 → H4 → Range Box → M15)',
+    hStrategyPlan: 'ማይ ትሬዲንግ ስቶሪ ስትራቴጂ ፕላን',
+    hMorning: 'የጠዋት ትንታኔ',
+    hSavedMorning: 'የተቀመጡ የጠዋት ትንታኔዎች',
+    hWeekly: 'የሳምንት ትንታኔ',
+    hSavedWeekly: 'የተቀመጡ የሳምንት ትንታኔዎች',
+    hPlan: 'ዕለታዊ የትሬድ ፕላን',
+    hSavedPlan: 'የተቀመጡ የዕለት ፕላኖች',
+    hGoals: 'የጠዋት ግቦች',
+    hReview: 'የቀን መጨረሻ ግምገማ',
+    hVideo: 'ቪዲዮ ስቱዲዮ (ቀጥታ ቅረጽ እና ሊንክ)',
+    hPerformance: 'ፐርፎርማንስ እና የስትራቴጂ ወጥነት',
+    hBot: 'AI ቦት (ራስ-ሰር የጆርናል እና ስትራቴጂ ተንታኝ)',
+    hSettings: 'ሴቲንግ እና የአካውንት ካፒታል'
+  },
+  en: {
+    tabs: {
+      dashboard: 'Dashboard',
+      journal: 'Trading Journal',
+      strategy: 'Strategy Checklist',
+      strategyPlan: 'Strategy Plan',
+      morning: 'Morning Analysis',
+      weekly: 'Weekly Analysis',
+      plan: 'Daily Trading Plan',
+      goals: 'Daily Goals & Review',
+      video: 'Video Studio',
+      performance: 'Performance',
+      bot: 'AI Bot',
+      settings: 'Settings'
+    },
+    hPerformanceSummary: 'Performance Summary',
+    hRecentTrades: 'Recent Trades',
+    hLatestReview: 'Latest Daily Review & Strategy',
+    hJournal: 'Trading Journal',
+    hSavedTrades: 'Saved Trades History',
+    hStrategy: 'Strategy Checklist (D1 → H4 → Range Box → M15)',
+    hStrategyPlan: 'My Trading Story Strategy Plan',
+    hMorning: 'Morning Analysis',
+    hSavedMorning: 'Saved Morning Analyses',
+    hWeekly: 'Weekly Analysis',
+    hSavedWeekly: 'Saved Weekly Analyses',
+    hPlan: 'Daily Trading Plan',
+    hSavedPlan: 'Saved Daily Plans',
+    hGoals: 'Morning Goals',
+    hReview: 'End-of-Day Review',
+    hVideo: 'Video Studio (Live Record & Links)',
+    hPerformance: 'Performance & Strategy Consistency',
+    hBot: 'AI Bot (Auto Journal & Strategy Analyzer)',
+    hSettings: 'Settings & Account Capital'
   }
 };
 
-let currentLang = localStorage.getItem(STORE.lang) || "am";
+let currentLang = localStorage.getItem('mts_lang') || 'am';
+const choices = { d1: '', h4: '', range: '', m15: '', outcome: '' };
 let mediaRecorder = null;
 let recordedChunks = [];
-let activeStream = null;
-let videoDb = null;
-
-function readData(key, fallback) {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : fallback;
-  } catch {
-    return fallback;
-  }
-}
-
-function writeData(key, value) {
-  localStorage.setItem(key, JSON.stringify(value));
-}
-
-function setMsg(id, text) {
-  const el = document.getElementById(id);
-  if (el) el.textContent = text;
-}
-
-function formatEthiopiaTime(dateObj = new Date()) {
-  const ethDate = dateObj.toLocaleDateString("en-CA", { timeZone: "Africa/Addis_Ababa" });
-  const ethTime = dateObj.toLocaleTimeString("en-US", { timeZone: "Africa/Addis_Ababa", hour12: true });
-  return `${ethDate} | ${ethTime} (EAT / Africa-Addis_Ababa)`;
-}
-
-function updateClocks() {
-  const info = formatEthiopiaTime();
-  const sub = document.getElementById("subHeaderInfo");
-  const mClock = document.getElementById("morningClock");
-  if (sub) sub.textContent = `Ethiopia Time: ${info} • XAU/USD • EUR/USD • DXY`;
-  if (mClock) mClock.textContent = info;
-}
 
 function applyLanguage() {
-  const dict = LABELS[currentLang] || LABELS.am;
-  Object.keys(dict).forEach((id) => {
+  const dict = i18n[currentLang] || i18n.en;
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    const key = btn.getAttribute('data-tab');
+    if (dict.tabs[key]) btn.textContent = dict.tabs[key];
+  });
+  Object.keys(dict).forEach(id => {
+    if (id === 'tabs') return;
     const el = document.getElementById(id);
     if (el) el.textContent = dict[id];
   });
-  renderAll();
 }
 
-function getTrades() {
-  const all = readData(STORE.trades, []);
-  const filter = document.getElementById("pairFilter")?.value || "ALL";
-  if (filter === "ALL") return all;
-  return all.filter((t) => t.symbol === filter);
+function toggleLanguage() {
+  currentLang = currentLang === 'am' ? 'en' : 'am';
+  localStorage.setItem('mts_lang', currentLang);
+  applyLanguage();
 }
 
-function calcMetrics(trades) {
-  const count = trades.length;
-  const wins = trades.filter((t) => Number(t.pnl) > 0);
-  const losses = trades.filter((t) => Number(t.pnl) < 0);
-
-  const totalProfit = wins.reduce((s, t) => s + Number(t.pnl), 0);
-  const totalLoss = Math.abs(losses.reduce((s, t) => s + Number(t.pnl), 0));
-  const netPnl = trades.reduce((s, t) => s + Number(t.pnl || 0), 0);
-
-  const winRate = count > 0 ? (wins.length / count) * 100 : 0;
-  const lossRate = count > 0 ? (losses.length / count) * 100 : 0;
-  const expectancy = count > 0 ? netPnl / count : 0;
-
-  const avgWin = wins.length > 0 ? totalProfit / wins.length : 0;
-  const avgLoss = losses.length > 0 ? totalLoss / losses.length : 0;
-  const avgRr = avgLoss > 0 ? avgWin / avgLoss : 0;
-
-  const cfg = readData(STORE.config, { startBal: 10000 });
-  const startBal = Number(cfg.startBal || 10000);
-  const ordered = [...trades].reverse();
-  let eq = startBal;
-  let peak = startBal;
-  let maxDd = 0;
-  ordered.forEach((tr) => {
-    eq += Number(tr.pnl || 0);
-    if (eq > peak) peak = eq;
-    const dd = peak - eq;
-    if (dd > maxDd) maxDd = dd;
-  });
-
-  return {
-    count,
-    winsCount: wins.length,
-    lossesCount: losses.length,
-    totalProfit,
-    totalLoss,
-    netPnl,
-    winRate,
-    lossRate,
-    expectancy,
-    avgRr,
-    maxDd
-  };
+function showTab(tabId, btn) {
+  document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+  const target = document.getElementById(tabId);
+  if (target) target.classList.add('active');
+  if (btn) btn.classList.add('active');
+  refreshAllViews();
 }
 
-function drawEquityCurve(trades) {
-  const canvas = document.getElementById("dashEquityCanvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  const w = (canvas.width = canvas.clientWidth || 500);
-  const h = (canvas.height = 220);
-  ctx.clearRect(0, 0, w, h);
-
-  const cfg = readData(STORE.config, { startBal: 10000 });
-  const startBal = Number(cfg.startBal || 10000);
-  const ordered = [...trades].reverse();
-  const series = [startBal];
-  let running = startBal;
-  ordered.forEach((tr) => {
-    running += Number(tr.pnl || 0);
-    series.push(running);
-  });
-
-  const minV = Math.min(...series);
-  const maxV = Math.max(...series);
-  const range = maxV - minV || 1;
-  const pad = 26;
-
-  ctx.strokeStyle = "#eab308";
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  series.forEach((val, idx) => {
-    const x = pad + (idx / Math.max(series.length - 1, 1)) * (w - pad * 2);
-    const y = h - pad - ((val - minV) / range) * (h - pad * 2);
-    if (idx === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  });
-  ctx.stroke();
+function getData(key) {
+  return JSON.parse(localStorage.getItem(key)) || [];
 }
 
-function renderDashboard(trades, m) {
-  const goals = readData(STORE.goals, {});
-  const goalPct = goals.trading ? 50 : 0;
-
-  document.getElementById("kpiPnl").textContent = `${m.netPnl >= 0 ? "" : "-"}$${Math.abs(m.netPnl).toFixed(2)}`;
-  document.getElementById("kpiTradesSub").textContent = `${m.count} trades logged`;
-  document.getElementById("kpiWinRate").textContent = `${m.winRate.toFixed(1)}%`;
-  document.getElementById("kpiLossRateSub").textContent = `Loss rate: ${m.lossRate.toFixed(1)}%`;
-  document.getElementById("kpiProfit").textContent = `$${m.totalProfit.toFixed(2)}`;
-  document.getElementById("kpiLossSub").textContent = `Loss: $${m.totalLoss.toFixed(2)}`;
-  document.getElementById("kpiAvgRr").textContent = `${m.avgRr.toFixed(2)}R`;
-  document.getElementById("kpiExpSub").textContent = `Expectancy: $${m.expectancy.toFixed(2)}`;
-  document.getElementById("kpiMaxDd").textContent = `$${m.maxDd.toFixed(2)}`;
-  document.getElementById("kpiGoalsSub").textContent = `Daily goal set: ${goalPct}%`;
-
-  drawEquityCurve(trades);
-
-  const pairBox = document.getElementById("pairBreakdownBox");
-  pairBox.innerHTML = "";
-  ["XAU/USD", "EUR/USD", "DXY"].forEach((sym) => {
-    const list = trades.filter((t) => t.symbol === sym);
-    const sum = list.reduce((a, b) => a + Number(b.pnl || 0), 0);
-    const cls = sum > 0 ? "pos" : sum < 0 ? "neg" : "neu";
-    const row = document.createElement("div");
-    row.className = "video-card";
-    row.innerHTML = `<strong>${sym}</strong><span>Trades: ${list.length} | Net: <span class="${cls}">$${sum.toFixed(2)}</span></span>`;
-    pairBox.appendChild(row);
-  });
-
-  const tbody = document.getElementById("dashRecentTbody");
-  tbody.innerHTML = "";
-  trades.slice(0, 6).forEach((t) => {
-    const cls = Number(t.pnl) > 0 ? "pos" : Number(t.pnl) < 0 ? "neg" : "neu";
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td>${t.entryTime || "-"}</td>
-      <td>${t.symbol}</td>
-      <td>${t.dir}</td>
-      <td>${t.entry} / ${t.exit}</td>
-      <td>${t.sl || "-"} / ${t.tp || "-"}</td>
-      <td>${t.lot}</td>
-      <td class="${cls}">${Number(t.pnl) > 0 ? "Win" : Number(t.pnl) < 0 ? "Loss" : "BE"}</td>
-      <td class="${cls}">$${Number(t.pnl).toFixed(2)}</td>
-    `;
-    tbody.appendChild(tr);
-  });
+function setData(key, arr) {
+  localStorage.setItem(key, JSON.stringify(arr));
 }
 
-function renderJournal(trades) {
-  const tbody = document.getElementById("journalTbody");
-  tbody.innerHTML = "";
-  trades.forEach((t) => {
-    const cls = Number(t.pnl) > 0 ? "pos" : Number(t.pnl) < 0 ? "neg" : "neu";
-    const tr = document.createElement("tr");
-    tr.innerHTML = `
-      <td>${t.symbol}</td>
-      <td>${t.dir}</td>
-      <td>${t.entry}</td>
-      <td>${t.exit}</td>
-      <td>${t.sl || "-"} / ${t.tp || "-"}</td>
-      <td>${t.lot}</td>
-      <td>${t.entryTime || "-"}</td>
-      <td>${t.exitTime || "-"}</td>
-      <td>${t.duration || "-"}</td>
-      <td class="${cls}">$${Number(t.pnl).toFixed(2)}</td>
-      <td>${t.shotName ? "Saved" : "-"}</td>
-      <td><button class="btn btn-danger" onclick="deleteTrade('${t.id}')">Delete</button></td>
-    `;
-    tbody.appendChild(tr);
-  });
+function deleteItem(key, index, renderFn) {
+  const arr = getData(key);
+  arr.splice(index, 1);
+  setData(key, arr);
+  renderFn();
+  refreshAllViews();
 }
 
-function deleteTrade(id) {
-  const next = readData(STORE.trades, []).filter((t) => t.id !== id);
-  writeData(STORE.trades, next);
-  renderAll();
+// Strategy Checklist
+function selectChoice(btn) {
+  const group = btn.getAttribute('data-group');
+  const val = btn.getAttribute('data-val');
+  document.querySelectorAll(`.choice-btn[data-group="${group}"]`).forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  choices[group] = val;
+  updateSetupBanner();
 }
 
-function renderAnalytics(m) {
-  document.getElementById("anWinRate").textContent = `${m.winRate.toFixed(1)}%`;
-  document.getElementById("anLossRate").textContent = `${m.lossRate.toFixed(1)}%`;
-  document.getElementById("anTotalProfit").textContent = `$${m.totalProfit.toFixed(2)}`;
-  document.getElementById("anTotalLoss").textContent = `$${m.totalLoss.toFixed(2)}`;
-  document.getElementById("anExp").textContent = `${m.avgRr.toFixed(2)}R / $${m.expectancy.toFixed(2)}`;
+function updateSetupBanner() {
+  const banner = document.getElementById('setupStatusBox');
+  const validD1 = choices.d1 === 'Bullish ↑' || choices.d1 === 'Bearish ↓';
+  const validH4 = choices.h4 === 'At Support' || choices.h4 === 'At Resistance';
+  const validRange = choices.range === 'Premium' || choices.range === 'Discount';
+  const validM15 = choices.m15 === 'Yes, M15 confirmed';
 
-  const summary = document.getElementById("analyticsSummaryBox");
-  summary.innerHTML = `
-    <div class="video-card"><strong>Total Logged Trades:</strong> ${m.count} (${m.winsCount} Wins, ${m.lossesCount} Losses)</div>
-    <div class="video-card"><strong>Net P&amp;L &amp; Drawdown:</strong> Net $${m.netPnl.toFixed(2)} | Max Drawdown $${m.maxDd.toFixed(2)}</div>
+  if (validD1 && validH4 && validRange && validM15) {
+    banner.textContent = 'READY — FULL SETUP CONFIRMED';
+    banner.className = 'status-banner ready-banner';
+  } else {
+    banner.textContent = 'WAIT — NO TRADE';
+    banner.className = 'status-banner wait-banner';
+  }
+}
+
+function recordChecklistResult() {
+  const out = choices.outcome || 'Won';
+  const rVal = parseFloat(document.getElementById('cRewardR').value) || 0;
+  const stats = JSON.parse(localStorage.getItem('mts_checklist_stats')) || { total: 0, won: 0, lost: 0, be: 0, rSum: 0 };
+  stats.total += 1;
+  if (out === 'Won') { stats.won += 1; stats.rSum += rVal; }
+  else if (out === 'Lost') { stats.lost += 1; stats.rSum -= 1; }
+  else { stats.be += 1; }
+  localStorage.setItem('mts_checklist_stats', JSON.stringify(stats));
+  refreshAllViews();
+}
+
+function logNoSetupLoss() {
+  const stats = JSON.parse(localStorage.getItem('mts_checklist_stats')) || { total: 0, won: 0, lost: 0, be: 0, rSum: 0 };
+  stats.total += 1;
+  stats.lost += 1;
+  stats.rSum -= 1;
+  localStorage.setItem('mts_checklist_stats', JSON.stringify(stats));
+  refreshAllViews();
+}
+
+function clearChecklist() {
+  Object.keys(choices).forEach(k => choices[k] = '');
+  document.querySelectorAll('.choice-btn').forEach(b => b.classList.remove('selected'));
+  updateSetupBanner();
+}
+
+function renderChecklistStats() {
+  const s = JSON.parse(localStorage.getItem('mts_checklist_stats')) || { total: 0, won: 0, lost: 0, be: 0, rSum: 0 };
+  const winRate = s.total ? Math.round((s.won / s.total) * 100) : 0;
+  document.getElementById('checklistStats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Total trades</div><div class="stat-val">${s.total}</div></div>
+    <div class="stat-card"><div class="stat-label">Win rate</div><div class="stat-val">${winRate}%</div></div>
+    <div class="stat-card"><div class="stat-label">Won</div><div class="stat-val">${s.won}</div></div>
+    <div class="stat-card"><div class="stat-label">Lost</div><div class="stat-val">${s.lost}</div></div>
+    <div class="stat-card"><div class="stat-label">Break even</div><div class="stat-val">${s.be}</div></div>
   `;
 }
 
-function buildMorningReportText(data) {
-  return [
-    `Date & Ethiopia Local Time: ${data.ethTime}`,
-    `Data Source: ${data.source}`,
-    `Last Updated: ${data.updated}`,
-    `Bias: ${data.bias.toUpperCase()} | Focus Instrument: ${data.instrument}`,
-    `News Source Link: ${data.newsLink || "None provided (no invented news)"}`,
-    "",
-    `1. Current Market Conditions & USD / Yields: ${data.conditions || "Pending entry"}`,
-    `2. High-Impact Economic News & Calendar: ${data.news || "Pending entry"}`,
-    `3. XAU/USD Outlook: ${data.xau || "Pending entry"}`,
-    `4. EUR/USD Outlook: ${data.eur || "Pending entry"}`,
-    `5. DXY Outlook: ${data.dxy || "Pending entry"}`,
-    `6. Market Structure, Liquidity, Range Box & MSS: ${data.structure || "Pending entry"}`,
-    `7. Bullish / Bearish Scenarios & Invalidation: ${data.scenarios || "Pending entry"}`,
-    `8. የአማርኛ ማብራሪያ (Amharic Summary): ${data.amharic || "Pending entry"}`
-  ].join("\n");
+// Standalone Strategy Plan
+function saveStrategyPlan() {
+  const name = document.getElementById('spName').value.trim();
+  const desc = document.getElementById('spDesc').value.trim();
+  if (!name && !desc) return;
+  const arr = getData('mts_strategy_plans');
+  arr.unshift({ date: new Date().toLocaleDateString(), name: name || 'My Trading Story Strategy Plan', desc });
+  setData('mts_strategy_plans', arr);
+  document.getElementById('spName').value = '';
+  document.getElementById('spDesc').value = '';
+  renderStrategyPlans();
+  renderDashboard();
 }
 
-function loadMorningForm() {
-  const d = readData(STORE.morning, null);
-  if (!d) return;
-  document.getElementById("mInstrument").value = d.instrument || "XAU/USD";
-  document.getElementById("mBias").value = d.bias || "Neutral";
-  document.getElementById("mNewsLink").value = d.newsLink || "";
-  document.getElementById("mConditions").value = d.conditions || "";
-  document.getElementById("mNews").value = d.news || "";
-  document.getElementById("mXau").value = d.xau || "";
-  document.getElementById("mEur").value = d.eur || "";
-  document.getElementById("mDxy").value = d.dxy || "";
-  document.getElementById("mStructure").value = d.structure || "";
-  document.getElementById("mScenarios").value = d.scenarios || "";
-  document.getElementById("mAmharicSummary").value = d.amharic || "";
-  document.getElementById("morningUpdated").textContent = d.updated || "-";
-  document.getElementById("morningBiasPill").textContent = (d.bias || "Neutral").toUpperCase();
-  document.getElementById("morningReportView").textContent = buildMorningReportText(d);
+function renderStrategyPlans() {
+  document.getElementById('strategyPlanList').innerHTML = getData('mts_strategy_plans').map((p, i) => `
+    <div class="item-box">
+      <button class="del-btn" onclick="deleteItem('mts_strategy_plans', ${i}, renderStrategyPlans)">Delete</button>
+      <strong>📘 ${p.name}</strong> <span style="color:#94a3b8;">(${p.date})</span><br>${p.desc}
+    </div>
+  `).join('') || '<p style="color:#94a3b8;">No strategy plan saved yet.</p>';
 }
 
-function collectMorningForm(autoDraft = false) {
-  const ethTime = formatEthiopiaTime();
-  const inst = document.getElementById("mInstrument").value;
-  const bias = document.getElementById("mBias").value;
-  return {
-    ethTime,
-    updated: ethTime,
-    source: "User Workspace & Verified Inputs (Never Invented)",
-    instrument: inst,
-    bias,
-    newsLink: document.getElementById("mNewsLink").value.trim(),
-    conditions: autoDraft
-      ? (document.getElementById("mConditions").value.trim() || `Day-trading template ready for ${inst}. Log verified USD strength, Treasury yields, and session context.`)
-      : document.getElementById("mConditions").value.trim(),
-    news: autoDraft
-      ? (document.getElementById("mNews").value.trim() || "Add verified economic calendar events & release times before trading.")
-      : document.getElementById("mNews").value.trim(),
-    xau: autoDraft
-      ? (document.getElementById("mXau").value.trim() || "XAU/USD: Check liquidity sweeps, Range Box boundaries, and MSS confirmation.")
-      : document.getElementById("mXau").value.trim(),
-    eur: autoDraft
-      ? (document.getElementById("mEur").value.trim() || "EUR/USD: Check market structure, Range Box, and MSS confirmation.")
-      : document.getElementById("mEur").value.trim(),
-    dxy: autoDraft
-      ? (document.getElementById("mDxy").value.trim() || "DXY: Check directional structure, liquidity levels, and MSS.")
-      : document.getElementById("mDxy").value.trim(),
-    structure: autoDraft
-      ? (document.getElementById("mStructure").value.trim() || "Framework: Fundamental -> Technical -> Market Structure -> Liquidity -> Range Box -> MSS.")
-      : document.getElementById("mStructure").value.trim(),
-    scenarios: autoDraft
-      ? (document.getElementById("mScenarios").value.trim() || "Define Bullish & Bearish scenarios plus exact invalidation before entry.")
-      : document.getElementById("mScenarios").value.trim(),
-    amharic: autoDraft
-      ? (document.getElementById("mAmharicSummary").value.trim() || `የ${inst} የጠዋት ዝግጅት፡ Market Structure፣ Liquidity፣ Range Box እና Market Structure Shift (MSS) በጥንቃቄ ይረጋገጡ።`)
-      : document.getElementById("mAmharicSummary").value.trim()
+// Trading Journal
+function saveTrade() {
+  const trade = {
+    date: new Date().toLocaleDateString(),
+    isoDate: new Date().toISOString().slice(0, 10),
+    pair: document.getElementById('tPair').value,
+    dir: document.getElementById('tDir').value,
+    result: document.getElementById('tResult').value,
+    entry: document.getElementById('tEntry').value,
+    exit: document.getElementById('tExit').value,
+    sl: document.getElementById('tSl').value,
+    tp: document.getElementById('tTp').value,
+    lot: document.getElementById('tLot').value,
+    pnl: parseFloat(document.getElementById('tPnl').value) || 0,
+    link: document.getElementById('tLink').value.trim(),
+    notes: document.getElementById('tNotes').value.trim()
   };
+  const trades = getData('mts_trades');
+  trades.unshift(trade);
+  setData('mts_trades', trades);
+  ['tEntry', 'tExit', 'tSl', 'tTp', 'tLot', 'tPnl', 'tLink', 'tNotes'].forEach(id => document.getElementById(id).value = '');
+  renderTrades();
+  refreshAllViews();
 }
 
-function renderWeeklyArchive() {
-  const list = readData(STORE.weekly, []);
-  const box = document.getElementById("weeklyArchiveList");
-  box.innerHTML = "";
-  list.forEach((item, idx) => {
-    const div = document.createElement("div");
-    div.className = "video-card";
-    div.innerHTML = `
-      <strong>${item.weekLabel} (${item.savedAt})</strong>
-      <p class="muted">${item.fundamental || ""}</p>
-      <pre class="report-box">XAU/USD: ${item.xau}
-EUR/USD: ${item.eur}
-DXY: ${item.dxy}
-Scenarios & Risks: ${item.scenarios}</pre>
-      <div class="btn-row">
-        <button class="btn btn-secondary" onclick="loadWeeklyItem(${idx})">Edit / Load</button>
-      </div>
-    `;
-    box.appendChild(div);
-  });
+function renderTrades() {
+  document.getElementById('tradesList').innerHTML = getData('mts_trades').map((t, i) => `
+    <div class="item-box">
+      <button class="del-btn" onclick="deleteItem('mts_trades', ${i}, renderTrades)">Delete</button>
+      <strong>📅 ${t.date} | ${t.pair} (${t.dir}) — ${t.result}</strong><br>
+      Entry: ${t.entry || '-'} | Exit: ${t.exit || '-'} | SL: ${t.sl || '-'} | TP: ${t.tp || '-'} | Lot: ${t.lot || '-'} | P/L: $${t.pnl}
+      ${t.notes ? `<br>${t.notes}` : ''}
+      ${t.link ? `<br><a class="tv-link" href="${t.link}" target="_blank" rel="noopener noreferrer">📈 Open TradingView Link</a>` : ''}
+    </div>
+  `).join('') || '<p style="color:#94a3b8;">No trades saved yet.</p>';
 }
 
-function loadWeeklyItem(idx) {
-  const list = readData(STORE.weekly, []);
-  const item = list[idx];
-  if (!item) return;
-  document.getElementById("wWeekLabel").value = item.weekLabel || "";
-  document.getElementById("wFundamental").value = item.fundamental || "";
-  document.getElementById("wXau").value = item.xau || "";
-  document.getElementById("wEur").value = item.eur || "";
-  document.getElementById("wDxy").value = item.dxy || "";
-  document.getElementById("wScenarios").value = item.scenarios || "";
-}
-
-function loadPlanAndGoals() {
-  const plan = readData(STORE.plan, null);
-  if (plan) {
-    document.getElementById("pInstrument").value = plan.instrument || "XAU/USD";
-    document.getElementById("pBias").value = plan.bias || "Neutral";
-    document.getElementById("pEntry").value = plan.entry || "";
-    document.getElementById("pSl").value = plan.sl || "";
-    document.getElementById("pTp").value = plan.tp || "";
-    document.getElementById("pRr").value = plan.rr || "";
-    document.getElementById("pLiquidity").value = plan.liquidity || "";
-    document.getElementById("planStatusBadge").textContent = plan.approved ? "APPROVED" : "DRAFT";
+// Morning, Weekly, Daily Plan
+function saveSection(type) {
+  const date = new Date().toLocaleDateString();
+  if (type === 'morning') {
+    const arr = getData('mts_morning');
+    arr.unshift({ date, bias: document.getElementById('mBias').value, session: document.getElementById('mSession').value, notes: document.getElementById('mNotes').value.trim(), link: document.getElementById('mLink').value.trim() });
+    setData('mts_morning', arr);
+    document.getElementById('mNotes').value = '';
+    document.getElementById('mLink').value = '';
+  } else if (type === 'weekly') {
+    const arr = getData('mts_weekly');
+    arr.unshift({ date, notes: document.getElementById('wNotes').value.trim(), link: document.getElementById('wLink').value.trim() });
+    setData('mts_weekly', arr);
+    document.getElementById('wNotes').value = '';
+    document.getElementById('wLink').value = '';
+  } else if (type === 'plan') {
+    const arr = getData('mts_plan');
+    arr.unshift({ date, pair: document.getElementById('pPair').value, risk: document.getElementById('pRisk').value, notes: document.getElementById('pNotes').value.trim() });
+    setData('mts_plan', arr);
+    document.getElementById('pNotes').value = '';
   }
-
-  const g = readData(STORE.goals, {});
-  document.getElementById("gTrading").value = g.trading || "";
-  document.getElementById("gLearning").value = g.learning || "";
-  document.getElementById("gPersonal").value = g.personal || "";
-  document.getElementById("gMaxTrades").value = g.maxTrades || 2;
-  document.getElementById("gMaxRisk").value = g.maxRisk || 50;
-  document.getElementById("gNewsAvoid").value = g.newsAvoid || "";
-  document.getElementById("gRules").value = g.rules || "";
-
-  const r = readData(STORE.review, {});
-  document.getElementById("rFollowedPlan").value = r.followedPlan || "";
-  document.getElementById("rRespectedRisk").value = r.respectedRisk || "";
-  document.getElementById("rUnnecessary").value = r.unnecessary || "";
-  document.getElementById("rMistakes").value = r.mistakes || "";
-  document.getElementById("rLearned").value = r.learned || "";
-  document.getElementById("rImprove").value = r.improve || "";
+  renderSections();
 }
 
-function runAiCoach() {
-  const trades = readData(STORE.trades, []);
-  const m = calcMetrics(trades);
-  const plan = readData(STORE.plan, {});
-  const review = readData(STORE.review, {});
+function renderSections() {
+  document.getElementById('morningList').innerHTML = getData('mts_morning').map((m, i) => `
+    <div class="item-box">
+      <button class="del-btn" onclick="deleteItem('mts_morning', ${i}, renderSections)">Delete</button>
+      <strong>📅 ${m.date} | ${m.bias} (${m.session})</strong><br>${m.notes}
+      ${m.link ? `<br><a class="tv-link" href="${m.link}" target="_blank" rel="noopener noreferrer">📈 Open Link</a>` : ''}
+    </div>
+  `).join('') || '<p style="color:#94a3b8;">No morning analysis yet.</p>';
 
-  const facts = [
-    `Logged trades: ${m.count} | Wins: ${m.winsCount} | Losses: ${m.lossesCount}`,
-    `Win Rate: ${m.winRate.toFixed(1)}% | Net P&L: $${m.netPnl.toFixed(2)} | Max Drawdown: $${m.maxDd.toFixed(2)}`,
-    `Daily Plan Approved: ${plan.approved ? "Yes" : "No"} | Latest Review Mistakes Note: ${review.mistakes || "None recorded"}`
-  ];
+  document.getElementById('weeklyList').innerHTML = getData('mts_weekly').map((w, i) => `
+    <div class="item-box">
+      <button class="del-btn" onclick="deleteItem('mts_weekly', ${i}, renderSections)">Delete</button>
+      <strong>📅 ${w.date}</strong><br>${w.notes}
+      ${w.link ? `<br><a class="tv-link" href="${w.link}" target="_blank" rel="noopener noreferrer">📈 Open Link</a>` : ''}
+    </div>
+  `).join('') || '<p style="color:#94a3b8;">No weekly analysis yet.</p>';
 
-  const analysis = [];
-  if (m.count === 0) {
-    analysis.push("No trades logged yet. Log trades in Trading Journal or import MT5 CSV so the coach can detect patterns.");
-  } else {
-    if (m.winRate < 45) {
-      analysis.push("Win rate is below 45%: verify Range Box boundary alignment and wait for clear Market Structure Shift (MSS) confirmation before entering.");
-    } else {
-      analysis.push("Win rate is healthy; keep enforcing strict stop loss and position sizing rules so drawdowns stay controlled.");
-    }
-    if (m.maxDd > 0) {
-      analysis.push(`Drawdown reached $${m.maxDd.toFixed(2)}: check whether losses occurred during low-liquidity periods or after exceeding daily trade limits.`);
-    }
-  }
-
-  document.getElementById("coachOutput").textContent = [
-    "=== VERIFIED DATA FACTS ===",
-    ...facts.map((x) => `- ${x}`),
-    "",
-    "=== AI COACH ANALYSIS & RECOMMENDATIONS ===",
-    ...analysis.map((x) => `- ${x}`)
-  ].join("\n");
+  document.getElementById('planList').innerHTML = getData('mts_plan').map((p, i) => `
+    <div class="item-box">
+      <button class="del-btn" onclick="deleteItem('mts_plan', ${i}, renderSections)">Delete</button>
+      <strong>📅 ${p.date} | ${p.pair} | Risk: $${p.risk}</strong><br>${p.notes}
+    </div>
+  `).join('') || '<p style="color:#94a3b8;">No daily plan yet.</p>';
 }
 
-function initVideoDb() {
-  return new Promise((resolve) => {
-    const req = indexedDB.open("MyTradingStoryVideosDB", 1);
-    req.onupgradeneeded = (e) => {
-      const db = e.target.result;
-      if (!db.objectStoreNames.contains("videos")) {
-        db.createObjectStore("videos", { keyPath: "id" });
-      }
-    };
-    req.onsuccess = (e) => {
-      videoDb = e.target.result;
-      resolve(videoDb);
-      renderVideoLibrary();
-    };
-    req.onerror = () => resolve(null);
-  });
+// Morning Goals & Daily Review
+function saveMorningGoal() {
+  const arr = getData('mts_goals');
+  arr.unshift({ date: new Date().toLocaleDateString(), goal: document.getElementById('gTrade').value.trim(), max: document.getElementById('gMaxTrades').value, news: document.getElementById('gNews').value });
+  setData('mts_goals', arr);
+  document.getElementById('gTrade').value = '';
+  document.getElementById('gMaxTrades').selectedIndex = 0;
+  document.getElementById('gNews').selectedIndex = 0;
+  renderGoalsAndReviews();
+  renderDashboard();
 }
 
-async function saveVideoBlob(blob, category, title) {
-  if (!videoDb) await initVideoDb();
-  if (!videoDb) return;
-  const tx = videoDb.transaction("videos", "readwrite");
-  tx.objectStore("videos").put({
-    id: String(Date.now()),
-    category,
-    title: title || `${category} - ${formatEthiopiaTime()}`,
-    createdAt: formatEthiopiaTime(),
-    blob
-  });
-  tx.oncomplete = () => renderVideoLibrary();
+function saveDailyReview() {
+  const arr = getData('mts_reviews');
+  arr.unshift({ date: new Date().toLocaleDateString(), plan: document.getElementById('rPlan').value, risk: document.getElementById('rRisk').value, mistake: document.getElementById('rMistake').value, improve: document.getElementById('rImprove').value });
+  setData('mts_reviews', arr);
+  document.getElementById('rPlan').selectedIndex = 0;
+  document.getElementById('rRisk').selectedIndex = 0;
+  document.getElementById('rMistake').selectedIndex = 0;
+  document.getElementById('rImprove').selectedIndex = 0;
+  renderGoalsAndReviews();
+  renderDashboard();
 }
 
-function renderVideoLibrary() {
-  if (!videoDb) return;
-  const box = document.getElementById("videoLibraryList");
-  if (!box) return;
-  box.innerHTML = "";
-  const tx = videoDb.transaction("videos", "readonly");
-  const req = tx.objectStore("videos").getAll();
-  req.onsuccess = () => {
-    const items = (req.result || []).sort((a, b) => Number(b.id) - Number(a.id));
-    items.forEach((v) => {
-      const url = URL.createObjectURL(v.blob);
-      const div = document.createElement("div");
-      div.className = "video-card";
-      div.innerHTML = `
-        <strong>[${v.category}] ${v.title}</strong>
-        <span class="muted">Recorded: ${v.createdAt}</span>
-        <video src="${url}" controls playsinline></video>
-        <div class="btn-row">
-          <a class="btn btn-secondary" href="${url}" download="${v.title.replace(/[^a-z0-9_-]/gi, "_")}.webm">Download</a>
-          <button class="btn btn-secondary" onclick="renameVideo('${v.id}')">Rename</button>
-        </div>
-      `;
-      box.appendChild(div);
-    });
-  };
+function renderGoalsAndReviews() {
+  document.getElementById('goalsList').innerHTML = getData('mts_goals').map((g, i) => `
+    <div class="item-box">
+      <button class="del-btn" onclick="deleteItem('mts_goals', ${i}, renderGoalsAndReviews)">Delete</button>
+      <strong>📅 ${g.date}</strong> | Max: ${g.max} | News: ${g.news}<br>${g.goal}
+    </div>
+  `).join('') || '<p style="color:#94a3b8;">No goals saved yet.</p>';
+
+  document.getElementById('reviewsList').innerHTML = getData('mts_reviews').map((r, i) => `
+    <div class="item-box">
+      <button class="del-btn" onclick="deleteItem('mts_reviews', ${i}, renderGoalsAndReviews)">Delete</button>
+      <strong>📅 ${r.date}</strong><br>Plan: ${r.plan} | Risk: ${r.risk} | Mistake: ${r.mistake} | Next: ${r.improve}
+    </div>
+  `).join('') || '<p style="color:#94a3b8;">No reviews saved yet.</p>';
 }
 
-function renameVideo(id) {
-  if (!videoDb) return;
-  const nextTitle = prompt("New video title:");
-  if (!nextTitle) return;
-  const tx = videoDb.transaction("videos", "readwrite");
-  const store = tx.objectStore("videos");
-  const getReq = store.get(id);
-  getReq.onsuccess = () => {
-    const rec = getReq.result;
-    if (rec) {
-      rec.title = nextTitle.trim();
-      store.put(rec);
-    }
-  };
-  tx.oncomplete = () => renderVideoLibrary();
-}
-
-async function startRecording() {
-  const mode = document.getElementById("vidMode").value;
+// Video Studio
+async function startScreenRecord() {
+  const statusEl = document.getElementById('recStatus');
   try {
-    let stream;
-    if (mode === "screen+mic") {
-      const disp = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
-      const mic = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
-      stream = new MediaStream([...disp.getVideoTracks(), ...mic.getAudioTracks()]);
-    } else if (mode === "webcam+mic") {
-      stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
-    } else {
-      stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: false });
-    }
-
-    activeStream = stream;
+    const stream = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: true });
     recordedChunks = [];
-    const preview = document.getElementById("studioPreview");
-    preview.srcObject = stream;
-    preview.play();
-
     mediaRecorder = new MediaRecorder(stream);
-    mediaRecorder.ondataavailable = (e) => {
-      if (e.data && e.data.size > 0) recordedChunks.push(e.data);
+    mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
+    mediaRecorder.onstop = () => {
+      const blob = new Blob(recordedChunks, { type: 'video/webm' });
+      const url = URL.createObjectURL(blob);
+      document.getElementById('liveRecorderPreview').src = url;
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `my-trading-story-${Date.now()}.webm`;
+      a.click();
+      statusEl.textContent = 'Status: Recording saved & ready to preview';
     };
-    mediaRecorder.onstop = async () => {
-      const blob = new Blob(recordedChunks, { type: "video/webm" });
-      preview.srcObject = null;
-      preview.src = URL.createObjectURL(blob);
-      const cat = document.getElementById("vidCategory").value;
-      const title = document.getElementById("vidTitle").value.trim();
-      await saveVideoBlob(blob, cat, title);
-      if (activeStream) {
-        activeStream.getTracks().forEach((tr) => tr.stop());
-        activeStream = null;
-      }
-      document.getElementById("studioStatus").textContent = "Saved to video library.";
-    };
-
     mediaRecorder.start();
-    document.getElementById("btnRecStart").disabled = true;
-    document.getElementById("btnRecPause").disabled = false;
-    document.getElementById("btnRecStop").disabled = false;
-    document.getElementById("studioStatus").textContent = "Recording...";
+    statusEl.textContent = 'Status: Recording in progress...';
   } catch (err) {
-    document.getElementById("studioStatus").textContent = `Permission/Device error: ${err.message}`;
+    statusEl.textContent = 'Status: Recording cancelled or blocked by browser';
   }
 }
 
-function renderAll() {
-  const trades = getTrades();
-  const m = calcMetrics(trades);
-  renderDashboard(trades, m);
-  renderJournal(trades);
-  renderAnalytics(m);
+function stopScreenRecord() {
+  if (mediaRecorder && mediaRecorder.state !== 'inactive') mediaRecorder.stop();
 }
 
-function setupNav() {
-  const btns = document.querySelectorAll(".nav-btn");
-  const secs = document.querySelectorAll(".section");
-  btns.forEach((b) => {
-    b.addEventListener("click", () => {
-      btns.forEach((x) => x.classList.remove("active"));
-      secs.forEach((s) => s.classList.remove("active"));
-      b.classList.add("active");
-      document.getElementById(b.dataset.section)?.classList.add("active");
-      renderAll();
-    });
+function saveVideoLog() {
+  const arr = getData('mts_videos');
+  arr.unshift({ date: new Date().toLocaleDateString(), category: document.getElementById('vCategory').value, title: document.getElementById('vTitle').value.trim(), link: document.getElementById('vLink').value.trim() });
+  setData('mts_videos', arr);
+  document.getElementById('vTitle').value = '';
+  document.getElementById('vLink').value = '';
+  renderVideos();
+}
+
+function renderVideos() {
+  document.getElementById('videoList').innerHTML = getData('mts_videos').map((v, i) => `
+    <div class="item-box">
+      <button class="del-btn" onclick="deleteItem('mts_videos', ${i}, renderVideos)">Delete</button>
+      <strong>🎬 ${v.date} | [${v.category}] ${v.title || 'Log'}</strong>
+      ${v.link ? `<br><a class="tv-link" href="${v.link}" target="_blank" rel="noopener noreferrer">▶ Open Video / TradingView</a>` : ''}
+    </div>
+  `).join('') || '<p style="color:#94a3b8;">No video logs yet.</p>';
+}
+
+// Analytics & Metrics
+function calculateMetrics() {
+  const trades = getData('mts_trades');
+  const s = JSON.parse(localStorage.getItem('mts_settings')) || { accountSize: 5000, risk: 25 };
+  const baseCapital = s.accountSize || 5000;
+
+  const winTrades = trades.filter(t => (parseFloat(t.pnl) || 0) > 0);
+  const lossTrades = trades.filter(t => (parseFloat(t.pnl) || 0) < 0);
+
+  const grossProfit = winTrades.reduce((a, b) => a + parseFloat(b.pnl), 0);
+  const grossLoss = Math.abs(lossTrades.reduce((a, b) => a + parseFloat(b.pnl), 0));
+  const profitFactor = grossLoss > 0 ? (grossProfit / grossLoss).toFixed(2) : (grossProfit > 0 ? '∞' : '0.00');
+
+  const avgWin = winTrades.length ? grossProfit / winTrades.length : 0;
+  const avgLoss = lossTrades.length ? grossLoss / lossTrades.length : 0;
+  const avgRatio = avgLoss > 0 ? (avgWin / avgLoss).toFixed(2) : (avgWin > 0 ? '∞' : '0.00');
+
+  // Streaks (newest first in trades)
+  let winStreak = 0;
+  for (const t of trades) {
+    if (t.result === 'WIN' || (parseFloat(t.pnl) || 0) > 0) winStreak++;
+    else break;
+  }
+  let lossStreak = 0;
+  for (const t of trades) {
+    if (t.result === 'LOSS' || (parseFloat(t.pnl) || 0) < 0) lossStreak++;
+    else break;
+  }
+
+  const totalTrades = trades.length;
+  const wins = trades.filter(t => t.result === 'WIN' || (parseFloat(t.pnl) || 0) > 0).length;
+  const winRate = totalTrades ? (wins / totalTrades) * 100 : 0;
+  const netPnl = trades.reduce((a, b) => a + (parseFloat(b.pnl) || 0), 0);
+  const avgTradeDollar = totalTrades ? netPnl / totalTrades : 0;
+  const expectancyPct = baseCapital ? (avgTradeDollar / baseCapital) * 100 : 0;
+  const netPctChange = baseCapital ? (netPnl / baseCapital) * 100 : 0;
+
+  const chrono = [...trades].reverse();
+  let cum = 0;
+  const pctPoints = [0];
+  chrono.forEach(t => {
+    cum += (parseFloat(t.pnl) || 0);
+    pctPoints.push(baseCapital ? (cum / baseCapital) * 100 : 0);
   });
+
+  return {
+    totalTrades, wins, winRate, netPnl, grossProfit, grossLoss,
+    profitFactor, avgWin, avgLoss, avgRatio, winStreak, lossStreak,
+    avgTradeDollar, expectancyPct, netPctChange, pctPoints,
+    accountSize: baseCapital, risk: s.risk || 25
+  };
 }
 
-document.addEventListener("DOMContentLoaded", () => {
-  setupNav();
-  updateClocks();
-  setInterval(updateClocks, 1000);
-  loadMorningForm();
-  renderWeeklyArchive();
-  loadPlanAndGoals();
-  initVideoDb();
+function renderRadarChart(score) {
+  const cx = 110, cy = 105, r = 68;
+  const pts = [0, 1, 2, 3, 4].map(i => {
+    const angle = (-90 + i * 72) * (Math.PI / 180);
+    return `${(cx + r * Math.cos(angle)).toFixed(1)},${(cy + r * Math.sin(angle)).toFixed(1)}`;
+  });
+  const ratio = Math.max(0.25, Math.min(1, score / 100));
+  const innerPts = [0, 1, 2, 3, 4].map(i => {
+    const angle = (-90 + i * 72) * (Math.PI / 180);
+    return `${(cx + r * ratio * Math.cos(angle)).toFixed(1)},${(cy + r * ratio * Math.sin(angle)).toFixed(1)}`;
+  });
+
+  document.getElementById('dashRadarBox').innerHTML = `
+    <svg viewBox="0 0 220 210" style="width:210px; height:200px;">
+      <polygon points="${pts.join(' ')}" fill="none" stroke="#334155" stroke-width="1.5" />
+      <polygon points="${innerPts.join(' ')}" fill="rgba(168,85,247,0.28)" stroke="#c084fc" stroke-width="2" />
+      <text x="${cx}" y="${cy + 6}" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="800">${score}</text>
+    </svg>
+  `;
+}
+
+function renderLineChart(pctPoints, currentBalance) {
+  const width = 460;
+  const height = 140;
+  const pad = 18;
+  const minVal = Math.min(...pctPoints, -0.5);
+  const maxVal = Math.max(...pctPoints, 0.5);
+  const span = maxVal - minVal || 1;
+
+  const coords = pctPoints.map((val, idx) => {
+    const x = pad + (idx / Math.max(pctPoints.length - 1, 1)) * (width - pad * 2);
+    const y = height - pad - ((val - minVal) / span) * (height - pad * 2);
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
+
+  const latestPct = pctPoints[pctPoints.length - 1] || 0;
+  const sign = latestPct >= 0 ? '+' : '';
+
+  document.getElementById('dashBalanceBox').innerHTML = `
+    <div class="muted-sub">Balance</div>
+    <div class="big-num">$${currentBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+    <div class="${latestPct >= 0 ? 'pos-txt' : 'neg-txt'}">Change: ${sign}${latestPct.toFixed(2)}%</div>
+  `;
+
+  document.getElementById('dashLineChart').innerHTML = `
+    <svg viewBox="0 0 ${width} ${height}" style="width:100%; height:auto; display:block;">
+      <line x1="${pad}" y1="${height - pad}" x2="${width - pad}" y2="${height - pad}" stroke="#1e293b" stroke-width="1" />
+      <polyline fill="none" stroke="#38bdf8" stroke-width="2.5" points="${coords.join(' ')}" />
+    </svg>
+  `;
+}
+
+function renderCalendarGrid(trades, baseCapital) {
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const firstDay = new Date(year, month, 1).getDay();
+  const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+  const pnlByDay = {};
+  trades.forEach(t => {
+    if (!t.isoDate) return;
+    const [y, m, d] = t.isoDate.split('-').map(Number);
+    if (y === year && m - 1 === month) {
+      pnlByDay[d] = (pnlByDay[d] || 0) + (parseFloat(t.pnl) || 0);
+    }
+  });
+
+  const monthLabel = now.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+  let html = `<div class="muted-sub" style="margin-bottom:8px;">${monthLabel}</div><table class="cal-table"><thead><tr><th>Sun</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th></tr></thead><tbody><tr>`;
+
+  for (let i = 0; i < firstDay; i++) {
+    html += `<td class="cal-cell"></td>`;
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const col = (firstDay + day - 1) % 7;
+    if (day > 1 && col === 0) html += `</tr><tr>`;
+    const val = pnlByDay[day];
+    let cls = 'cal-cell';
+    let body = '';
+    if (typeof val === 'number') {
+      const pct = baseCapital ? (val / baseCapital) * 100 : 0;
+      cls += val >= 0 ? ' cal-pnl-pos' : ' cal-pnl-neg';
+      body = `<div style="margin-top:4px;">${val >= 0 ? '+' : ''}$${val.toFixed(0)}<br><span style="font-size:10px;">${pct >= 0 ? '+' : ''}${pct.toFixed(2)}%</span></div>`;
+    }
+    html += `<td class="${cls}"><div class="cal-day">${day}</div>${body}</td>`;
+  }
+
+  const endCol = (firstDay + daysInMonth) % 7;
+  if (endCol > 0) {
+    for (let i = endCol; i < 7; i++) html += `<td class="cal-cell"></td>`;
+  }
+  html += `</tr></tbody></table>`;
+  document.getElementById('dashCalendarGrid').innerHTML = html;
+}
+
+function renderDashboard() {
+  const m = calculateMetrics();
+  const trades = getData('mts_trades');
+  const reviews = getData('mts_reviews');
+  const plans = getData('mts_strategy_plans');
+  const currentBalance = m.accountSize + m.netPnl;
+
+  document.getElementById('dashTradeCountBox').innerHTML = `
+    <div class="big-num">${m.totalTrades}</div>
+    <div class="muted-sub">Trade Count</div>
+  `;
+
+  const winBarPct = Math.min(100, Math.max(0, m.winRate));
+  document.getElementById('dashWinrateBox').innerHTML = `
+    <div class="big-num" style="font-size:20px;">${m.winRate.toFixed(1)}%</div>
+    <div class="muted-sub">Winrate</div>
+    <div class="bar-track"><div class="bar-blue" style="width:${winBarPct}%"></div><div class="bar-red" style="width:${100 - winBarPct}%"></div></div>
+  `;
+
+  const ratioNum = parseFloat(m.avgRatio) || 1;
+  const blueSplit = Math.min(80, Math.max(20, (ratioNum / (ratioNum + 1)) * 100));
+  document.getElementById('dashAvgRatioBox').innerHTML = `
+    <div class="big-num" style="font-size:20px;">${m.avgRatio}</div>
+    <div class="muted-sub">Avg Win / Avg Loss</div>
+    <div class="bar-track"><div class="bar-blue" style="width:${blueSplit}%"></div><div class="bar-red" style="width:${100 - blueSplit}%"></div></div>
+  `;
+
+  document.getElementById('dashStreakBox').innerHTML = `
+    <div class="muted-sub" style="margin-bottom:6px; font-weight:700;">Winstreak</div>
+    <div style="display:flex; justify-content:space-between; font-size:13px;">
+      <span>🔥 Win Streak: <strong>${m.winStreak}</strong></span>
+      <span>💧 Loss Streak: <strong>${m.lossStreak}</strong></span>
+    </div>
+  `;
+
+  const radarScore = Math.min(100, Math.max(20, Math.round(m.winRate * 0.6 + (parseFloat(m.profitFactor) || 1) * 15)));
+  renderRadarChart(radarScore);
+  renderLineChart(m.pctPoints, currentBalance);
+
+  document.getElementById('dashPerfMetrics').innerHTML = `
+    <div class="perf-row"><span>Net P/L</span><span class="${m.netPnl >= 0 ? 'pos-txt' : 'neg-txt'}">${m.netPnl >= 0 ? '+' : ''}$${m.netPnl.toFixed(2)}</span></div>
+    <div class="perf-row"><span>Profit Factor</span><strong>${m.profitFactor}</strong></div>
+    <div class="perf-row"><span>Expectancy ($)</span><strong>$${m.avgTradeDollar.toFixed(2)}</strong></div>
+    <div class="perf-row"><span>Expectancy (%)</span><strong>${m.expectancyPct.toFixed(2)}%</strong></div>
+    <div class="perf-row"><span>Gross Profit / Loss</span><span>+$${m.grossProfit.toFixed(2)} / -$${m.grossLoss.toFixed(2)}</span></div>
+  `;
+
+  renderCalendarGrid(trades, m.accountSize);
+
+  document.getElementById('dashRecentTrades').innerHTML = trades.slice(0, 3).map(t => `
+    <div class="item-box">
+      <strong>${t.date} — ${t.pair} (${t.dir}) ${t.result}</strong> | $${t.pnl}
+      ${t.link ? `<br><a class="tv-link" href="${t.link}" target="_blank" rel="noopener noreferrer">📈 View Link</a>` : ''}
+    </div>
+  `).join('') || '<p style="color:#94a3b8;">No recent trades.</p>';
+
+  const latestR = reviews[0];
+  const latestSp = plans[0];
+  document.getElementById('dashLatestReview').innerHTML = `
+    ${latestSp ? `<div class="item-box"><strong>Strategy Plan:</strong> ${latestSp.name}</div>` : '<p style="color:#94a3b8;">No strategy plan saved.</p>'}
+    ${latestR ? `<div class="item-box"><strong>Latest Review (${latestR.date}):</strong> Plan: ${latestR.plan} | Risk: ${latestR.risk} | Mistake: ${latestR.mistake}</div>` : '<p style="color:#94a3b8;">No review saved.</p>'}
+  `;
+}
+
+function renderPerformance() {
+  const m = calculateMetrics();
+  const cStats = JSON.parse(localStorage.getItem('mts_checklist_stats')) || { total: 0, won: 0, lost: 0, be: 0, rSum: 0 };
+  const stratWr = cStats.total ? Math.round((cStats.won / cStats.total) * 100) : 0;
+  const trades = getData('mts_trades');
+
+  document.getElementById('perfStats').innerHTML = `
+    <div class="stat-card"><div class="stat-label">Win Rate</div><div class="stat-val">${m.winRate.toFixed(1)}%</div></div>
+    <div class="stat-card"><div class="stat-label">Expectancy ($)</div><div class="stat-val">$${m.avgTradeDollar.toFixed(2)}</div></div>
+    <div class="stat-card"><div class="stat-label">Expectancy (%)</div><div class="stat-val">${m.expectancyPct.toFixed(2)}%</div></div>
+    <div class="stat-card"><div class="stat-label">Average P/L</div><div class="stat-val">$${m.avgTradeDollar.toFixed(2)}</div></div>
+  `;
+
+  const consistencyLabel = stratWr >= 50 || m.winRate >= 50
+    ? 'Consistency Status: Consistent / On Track'
+    : 'Consistency Status: Needs tighter setup discipline';
+
+  document.getElementById('perfStrategyBox').textContent =
+    `${consistencyLabel}\nRisk per trade target: $${m.risk} | Avg Win: $${m.avgWin.toFixed(2)} | Avg Loss: $${m.avgLoss.toFixed(2)}\nStrategy Checklist Win Rate: ${stratWr}% (${cStats.won}W / ${cStats.lost}L / ${cStats.be}BE) | Net R: ${cStats.rSum.toFixed(2)}R`;
+
+  const pairs = ['XAU/USD', 'EUR/USD', 'DXY', 'GBP/USD'];
+  document.getElementById('perfByPair').innerHTML = pairs.map(pair => {
+    const pTrades = trades.filter(t => t.pair === pair);
+    const pWins = pTrades.filter(t => t.result === 'WIN' || (parseFloat(t.pnl) || 0) > 0).length;
+    const pPnl = pTrades.reduce((s, t) => s + (parseFloat(t.pnl) || 0), 0);
+    return `<div class="item-box"><strong>${pair}</strong> — Trades: ${pTrades.length} | Wins: ${pWins} | P/L: $${pPnl.toFixed(2)}</div>`;
+  }).join('');
+}
+
+function runAutoAiBot() {
+  const m = calculateMetrics();
+  const reviews = getData('mts_reviews');
+  const cStats = JSON.parse(localStorage.getItem('mts_checklist_stats')) || { total: 0, won: 0, lost: 0, be: 0 };
+  const noPlan = reviews.filter(r => r.plan === 'NO').length;
+  const mistakes = reviews.filter(r => r.mistake === 'YES').length;
+
+  const lines = [
+    `🤖 Auto AI Report — Win Rate: ${m.winRate.toFixed(1)}% | Profit Factor: ${m.profitFactor} | Net P/L: $${m.netPnl.toFixed(2)} (${m.netPctChange.toFixed(2)}%)`,
+    `📐 Expectancy: $${m.avgTradeDollar.toFixed(2)} (${m.expectancyPct.toFixed(2)}%) per trade | Risk/Trade: $${m.risk}`,
+    `🎯 Strategy Checklist: ${cStats.total} setups (${cStats.won}W / ${cStats.lost}L / ${cStats.be}BE)`,
+    noPlan > 0 ? `⚠️ Plan discipline: "NO" selected ${noPlan} time(s). Wait for confirmation before entry.` : `✅ Plan discipline: Following your plan.`,
+    mistakes > 0 ? `⚠️ Mistakes: Logged ${mistakes} time(s). Stick to max 1–2 trades/day and stop after 1 win or 2 losses.` : `✅ Mistakes: No mistakes flagged.`
+  ];
+  document.getElementById('botOutput').textContent = lines.join('\n');
+}
+
+// Settings, Account Size, Deposits & Withdrawals
+function saveSettings() {
+  const title = document.getElementById('sTitle').value.trim() || 'My Trading Story';
+  const accountSize = parseFloat(document.getElementById('sAccountSize').value) || 0;
+  const risk = parseFloat(document.getElementById('sRisk').value) || 25;
+  localStorage.setItem('mts_settings', JSON.stringify({ title, accountSize, risk }));
+  document.getElementById('brandTitle').textContent = title;
+  document.getElementById('pRisk').value = risk;
+  refreshAllViews();
+}
+
+function saveTransaction() {
+  const type = document.getElementById('txType').value;
+  const amount = parseFloat(document.getElementById('txAmount').value) || 0;
+  const note = document.getElementById('txNote').value.trim();
+  if (!amount) return;
+  const arr = getData('mts_tx');
+  arr.unshift({ date: new Date().toLocaleDateString(), type, amount, note });
+  setData('mts_tx', arr);
+  document.getElementById('txAmount').value = '';
+  document.getElementById('txNote').value = '';
+  renderTransactions();
+  renderAccountSummary();
+}
+
+function renderTransactions() {
+  document.getElementById('transactionsList').innerHTML = getData('mts_tx').map((tx, i) => `
+    <div class="item-box">
+      <button class="del-btn" onclick="deleteItem('mts_tx', ${i}, renderTransactions)">Delete</button>
+      <strong>${tx.type === 'Deposit' ? '➕ Deposit' : '➖ Withdrawal'} — $${tx.amount.toFixed(2)}</strong> (${tx.date})
+      ${tx.note ? `<br>${tx.note}` : ''}
+    </div>
+  `).join('') || '<p style="color:#94a3b8;">No deposits or withdrawals recorded yet.</p>';
+}
+
+function renderAccountSummary() {
+  const s = JSON.parse(localStorage.getItem('mts_settings')) || { accountSize: 5000, risk: 25 };
+  const tx = getData('mts_tx');
+  const trades = getData('mts_trades');
+  const deposits = tx.filter(x => x.type === 'Deposit').reduce((a, b) => a + b.amount, 0);
+  const withdrawals = tx.filter(x => x.type === 'Withdrawal').reduce((a, b) => a + b.amount, 0);
+  const tradePnl = trades.reduce((a, b) => a + (parseFloat(b.pnl) || 0), 0);
+  const currentBalance = s.accountSize + deposits - withdrawals + tradePnl;
+
+  document.getElementById('accountSummaryBox').textContent =
+    `Account Size: $${s.accountSize.toFixed(2)} | Deposits: +$${deposits.toFixed(2)} | Withdrawals: -$${withdrawals.toFixed(2)} | Trade P/L: $${tradePnl.toFixed(2)}\nEstimated Current Balance: $${currentBalance.toFixed(2)} | Risk/Trade: $${s.risk}`;
+}
+
+function clearAllData() {
+  if (!confirm('Reset all saved data for My Trading Story in this browser?')) return;
+  ['mts_trades', 'mts_morning', 'mts_weekly', 'mts_plan', 'mts_goals', 'mts_reviews', 'mts_videos', 'mts_checklist_stats', 'mts_strategy_plans', 'mts_tx'].forEach(k => localStorage.removeItem(k));
+  renderTrades();
+  renderSections();
+  renderGoalsAndReviews();
+  renderVideos();
+  renderStrategyPlans();
+  renderTransactions();
+  refreshAllViews();
+}
+
+function loadSettings() {
+  const s = JSON.parse(localStorage.getItem('mts_settings'));
+  if (s) {
+    document.getElementById('brandTitle').textContent = s.title || 'My Trading Story';
+    document.getElementById('sTitle').value = s.title || 'My Trading Story';
+    document.getElementById('sAccountSize').value = s.accountSize ?? 5000;
+    document.getElementById('sRisk').value = s.risk ?? 25;
+    document.getElementById('pRisk').value = s.risk ?? 25;
+  }
+}
+
+function refreshAllViews() {
+  renderDashboard();
+  renderChecklistStats();
+  renderPerformance();
+  renderAccountSummary();
+  runAutoAiBot();
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  loadSettings();
   applyLanguage();
-
-  document.getElementById("langToggle")?.addEventListener("click", () => {
-    currentLang = currentLang === "am" ? "en" : "am";
-    writeData(STORE.lang, currentLang);
-    applyLanguage();
-  });
-
-  document.getElementById("pairFilter")?.addEventListener("change", renderAll);
-
-  // Morning Analysis
-  document.getElementById("btnGenMorning")?.addEventListener("click", () => {
-    const data = collectMorningForm(true);
-    writeData(STORE.morning, data);
-    loadMorningForm();
-    setMsg("morningMsg", "Draft generated.");
-  });
-
-  document.getElementById("btnSaveMorning")?.addEventListener("click", () => {
-    const data = collectMorningForm(false);
-    writeData(STORE.morning, data);
-    loadMorningForm();
-    setMsg("morningMsg", "Saved.");
-  });
-
-  // Weekly Analysis
-  document.getElementById("btnGenWeekly")?.addEventListener("click", () => {
-    if (!document.getElementById("wWeekLabel").value.trim()) {
-      document.getElementById("wWeekLabel").value = `Week of ${formatEthiopiaTime().split(" | ")[0]}`;
-    }
-    setMsg("weeklyMsg", "Weekly template ready.");
-  });
-
-  document.getElementById("btnSaveWeekly")?.addEventListener("click", () => {
-    const list = readData(STORE.weekly, []);
-    list.unshift({
-      weekLabel: document.getElementById("wWeekLabel").value.trim() || "Weekly Report",
-      fundamental: document.getElementById("wFundamental").value.trim(),
-      xau: document.getElementById("wXau").value.trim(),
-      eur: document.getElementById("wEur").value.trim(),
-      dxy: document.getElementById("wDxy").value.trim(),
-      scenarios: document.getElementById("wScenarios").value.trim(),
-      savedAt: formatEthiopiaTime()
-    });
-    writeData(STORE.weekly, list);
-    renderWeeklyArchive();
-    setMsg("weeklyMsg", "Saved to weekly archive.");
-  });
-
-  document.getElementById("btnExportWeekly")?.addEventListener("click", () => {
-    const txt = [
-      `Week: ${document.getElementById("wWeekLabel").value}`,
-      `Fundamentals: ${document.getElementById("wFundamental").value}`,
-      `XAU/USD: ${document.getElementById("wXau").value}`,
-      `EUR/USD: ${document.getElementById("wEur").value}`,
-      `DXY: ${document.getElementById("wDxy").value}`,
-      `Scenarios & Risks: ${document.getElementById("wScenarios").value}`
-    ].join("\n\n");
-    const blob = new Blob([txt], { type: "text/plain;charset=utf-8" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "weekly-market-analysis.txt";
-    a.click();
-  });
-
-  // Daily Plan
-  document.getElementById("btnAutoPlan")?.addEventListener("click", () => {
-    const m = readData(STORE.morning, {});
-    document.getElementById("pInstrument").value = m.instrument || "XAU/USD";
-    document.getElementById("pBias").value = m.bias || "Neutral";
-    document.getElementById("pLiquidity").value = m.structure || m.scenarios || "";
-    setMsg("planMsg", "Loaded from Morning Analysis.");
-  });
-
-  document.getElementById("btnSavePlan")?.addEventListener("click", () => {
-    const prev = readData(STORE.plan, {});
-    writeData(STORE.plan, {
-      instrument: document.getElementById("pInstrument").value,
-      bias: document.getElementById("pBias").value,
-      entry: document.getElementById("pEntry").value.trim(),
-      sl: document.getElementById("pSl").value.trim(),
-      tp: document.getElementById("pTp").value.trim(),
-      rr: document.getElementById("pRr").value.trim(),
-      liquidity: document.getElementById("pLiquidity").value.trim(),
-      approved: Boolean(prev.approved)
-    });
-    setMsg("planMsg", "Plan saved.");
-  });
-
-  document.getElementById("btnApprovePlan")?.addEventListener("click", () => {
-    const plan = {
-      instrument: document.getElementById("pInstrument").value,
-      bias: document.getElementById("pBias").value,
-      entry: document.getElementById("pEntry").value.trim(),
-      sl: document.getElementById("pSl").value.trim(),
-      tp: document.getElementById("pTp").value.trim(),
-      rr: document.getElementById("pRr").value.trim(),
-      liquidity: document.getElementById("pLiquidity").value.trim(),
-      approved: true
-    };
-    writeData(STORE.plan, plan);
-    document.getElementById("planStatusBadge").textContent = "APPROVED";
-    setMsg("planMsg", "Plan approved for manual trading.");
-  });
-
-  // Video Studio
-  document.getElementById("btnRecStart")?.addEventListener("click", startRecording);
-  document.getElementById("btnRecPause")?.addEventListener("click", () => {
-    if (mediaRecorder && mediaRecorder.state === "recording") {
-      mediaRecorder.pause();
-      document.getElementById("btnRecPause").disabled = true;
-      document.getElementById("btnRecResume").disabled = false;
-      document.getElementById("studioStatus").textContent = "Paused";
-    }
-  });
-  document.getElementById("btnRecResume")?.addEventListener("click", () => {
-    if (mediaRecorder && mediaRecorder.state === "paused") {
-      mediaRecorder.resume();
-      document.getElementById("btnRecPause").disabled = false;
-      document.getElementById("btnRecResume").disabled = true;
-      document.getElementById("studioStatus").textContent = "Recording...";
-    }
-  });
-  document.getElementById("btnRecStop")?.addEventListener("click", () => {
-    if (mediaRecorder && mediaRecorder.state !== "inactive") {
-      mediaRecorder.stop();
-      document.getElementById("btnRecStart").disabled = false;
-      document.getElementById("btnRecPause").disabled = true;
-      document.getElementById("btnRecResume").disabled = true;
-      document.getElementById("btnRecStop").disabled = true;
-    }
-  });
-
-  // MT5 & Journal
-  document.getElementById("btnConnectMt5")?.addEventListener("click", () => {
-    document.getElementById("mt5Panel")?.classList.toggle("hidden");
-  });
-
-  document.getElementById("btnSaveMt5")?.addEventListener("click", () => {
-    writeData(STORE.mt5, {
-      loginId: document.getElementById("mt5LoginId").value.trim(),
-      server: document.getElementById("mt5Server").value.trim(),
-      bridgeUrl: document.getElementById("mt5BridgeUrl").value.trim()
-    });
-    setMsg("mt5Msg", "MT5 configuration saved (no master password stored).");
-  });
-
-  document.getElementById("mt5CsvInput")?.addEventListener("change", (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const lines = String(reader.result || "").split(/\r?\n/).filter(Boolean);
-      const list = readData(STORE.trades, []);
-      lines.slice(1).forEach((line) => {
-        const cols = line.split(",");
-        if (cols.length >= 4) {
-          const rawSym = (cols[0] || "XAU/USD").trim().toUpperCase();
-          const symbol = rawSym.includes("EUR") ? "EUR/USD" : rawSym.includes("DXY") ? "DXY" : "XAU/USD";
-          list.unshift({
-            id: String(Date.now() + Math.random()),
-            symbol,
-            dir: (cols[1] || "Buy").trim(),
-            entry: cols[2] || "0",
-            exit: cols[3] || "0",
-            sl: cols[4] || "",
-            tp: cols[5] || "",
-            lot: cols[6] || "0.01",
-            pnl: Number(cols[7] || cols[3] || 0),
-            entryTime: cols[8] || formatEthiopiaTime(),
-            exitTime: cols[9] || "",
-            duration: cols[10] || "",
-            notes: "Imported from MT5 CSV"
-          });
-        }
-      });
-      writeData(STORE.trades, list);
-      renderAll();
-    };
-    reader.readAsText(file);
-  });
-
-  document.getElementById("tradeForm")?.addEventListener("submit", (e) => {
-    e.preventDefault();
-    const fileInput = document.getElementById("tScreenshot");
-    const shotName = fileInput.files?.[0]?.name || "";
-    const entry = {
-      id: String(Date.now()),
-      symbol: document.getElementById("tSymbol").value,
-      dir: document.getElementById("tDir").value,
-      entry: document.getElementById("tEntry").value,
-      exit: document.getElementById("tExit").value,
-      sl: document.getElementById("tSl").value,
-      tp: document.getElementById("tTp").value,
-      lot: document.getElementById("tLot").value,
-      pnl: Number(document.getElementById("tPnl").value || 0),
-      entryTime: document.getElementById("tEntryTime").value || formatEthiopiaTime(),
-      exitTime: document.getElementById("tExitTime").value || "",
-      duration: document.getElementById("tDuration").value.trim(),
-      shotName,
-      notes: document.getElementById("tNotes").value.trim()
-    };
-    const list = readData(STORE.trades, []);
-    list.unshift(entry);
-    writeData(STORE.trades, list);
-    e.target.reset();
-    renderAll();
-  });
-
-  // Goals & Review
-  document.getElementById("btnSaveGoals")?.addEventListener("click", () => {
-    writeData(STORE.goals, {
-      trading: document.getElementById("gTrading").value.trim(),
-      learning: document.getElementById("gLearning").value.trim(),
-      personal: document.getElementById("gPersonal").value.trim(),
-      maxTrades: document.getElementById("gMaxTrades").value,
-      maxRisk: document.getElementById("gMaxRisk").value,
-      newsAvoid: document.getElementById("gNewsAvoid").value.trim(),
-      rules: document.getElementById("gRules").value.trim()
-    });
-    setMsg("goalsMsg", "Goals saved.");
-    renderAll();
-  });
-
-  document.getElementById("btnSaveReview")?.addEventListener("click", () => {
-    writeData(STORE.review, {
-      followedPlan: document.getElementById("rFollowedPlan").value.trim(),
-      respectedRisk: document.getElementById("rRespectedRisk").value.trim(),
-      unnecessary: document.getElementById("rUnnecessary").value.trim(),
-      mistakes: document.getElementById("rMistakes").value.trim(),
-      learned: document.getElementById("rLearned").value.trim(),
-      improve: document.getElementById("rImprove").value.trim()
-    });
-    setMsg("reviewMsg", "Daily review saved.");
-  });
-
-  // AI Coach
-  document.getElementById("btnRunCoach")?.addEventListener("click", runAiCoach);
-
-  // Settings & Auth
-  document.getElementById("btnEmailSignIn")?.addEventListener("click", () => {
-    const email = document.getElementById("authEmail").value.trim();
-    writeData(STORE.auth, { email, updatedAt: formatEthiopiaTime() });
-    setMsg("authStatus", email ? `Profile saved for ${email}` : "Enter an email address.");
-  });
-
-  document.getElementById("btnGoogleOAuthInfo")?.addEventListener("click", () => {
-    setMsg("authStatus", "Google OAuth & cloud sync require connecting Supabase/NextAuth in your deployed cloud backend.");
-  });
-
-  document.getElementById("btnResetPass")?.addEventListener("click", () => {
-    document.getElementById("authPass").value = "";
-    setMsg("authStatus", "Local session password cleared.");
-  });
-
-  document.getElementById("btnSaveConfig")?.addEventListener("click", () => {
-    writeData(STORE.config, {
-      startBal: Number(document.getElementById("cfgStartBal").value || 10000),
-      riskTrade: Number(document.getElementById("cfgRiskTrade").value || 25),
-      supabaseUrl: document.getElementById("cfgSupabaseUrl").value.trim(),
-      aiEndpoint: document.getElementById("cfgAiEndpoint").value.trim()
-    });
-    setMsg("cfgStatus", "Settings saved.");
-    renderAll();
-  });
-
-  document.getElementById("btnExportBackup")?.addEventListener("click", () => {
-    const payload = {};
-    Object.values(STORE).forEach((k) => {
-      payload[k] = readData(k, null);
-    });
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = "my-trading-story-backup.json";
-    a.click();
-  });
-
-  document.getElementById("btnClearAll")?.addEventListener("click", () => {
-    Object.values(STORE).forEach((k) => localStorage.removeItem(k));
-    renderAll();
-    setMsg("cfgStatus", "Local data cleared.");
-  });
+  renderTrades();
+  renderSections();
+  renderGoalsAndReviews();
+  renderVideos();
+  renderStrategyPlans();
+  renderTransactions();
+  refreshAllViews();
 });
