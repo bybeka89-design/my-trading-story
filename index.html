@@ -1,38 +1,63 @@
-<section id="video-studio-module" class="mts-studio-wrap">
-    <div class="mts-controls">
-        <select id="mtsCategory">
-            <option value="daily">Daily Analysis</option>
-            <option value="weekly">Weekly Analysis</option>
-        </select>
-        <input type="text" id="mtsTitle" placeholder="ርዕስ (ለምሳሌ፡ XAU/USD NY)">
-        <button type="button" id="mtsStartBtn">Start Recording</button>
-        <button type="button" id="mtsStopBtn" disabled>Stop & Save</button>
-        <span id="mtsStatus">ዝግጁ ነው</span>
-    </div>
-    <video id="mtsPreview" autoplay muted playsinline></video>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Trading Story - Video Studio</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
 
-    <div class="mts-columns">
-        <div>
-            <h4>Daily Analysis</h4>
-            <div id="mtsDailyList"></div>
-        </div>
-        <div>
-            <h4>Weekly Analysis</h4>
-            <div id="mtsWeeklyList"></div>
-        </div>
-    </div>
-</section>
+    <header>
+        <nav>
+            <div class="logo">My Trading Story</div>
+            <div class="subtitle">Daily & Weekly Video Analysis Studio</div>
+        </nav>
+    </header>
 
-<script src="video-studio.js"></script>
-<script>
-    initVideoStudio({
-        previewId: "mtsPreview",
-        startBtnId: "mtsStartBtn",
-        stopBtnId: "mtsStopBtn",
-        categoryId: "mtsCategory",
-        titleId: "mtsTitle",
-        statusId: "mtsStatus",
-        dailyListId: "mtsDailyList",
-        weeklyListId: "mtsWeeklyList"
-    });
-</script>
+    <main class="container">
+        <!-- ግራ በኩል፡ ቪዲዮ መቅረጫ (Studio) -->
+        <section class="studio-panel">
+            <h2>Video Recording Studio</h2>
+            
+            <div class="controls">
+                <label for="categorySelect">ምድብ ምረጥ (Select Category):</label>
+                <select id="categorySelect">
+                    <option value="daily">Daily Analysis</option>
+                    <option value="weekly">Weekly Analysis</option>
+                </select>
+                <input type="text" id="videoTitle" placeholder="ርዕስ (ለምሳሌ፡ XAU/USD NY Session)">
+            </div>
+
+            <div class="video-preview-box">
+                <video id="preview" autoplay muted playsinline></video>
+            </div>
+
+            <div class="button-group">
+                <button id="startBtn" class="btn-start">● Start Recording</button>
+                <button id="stopBtn" class="btn-stop" disabled>■ Stop & Auto-Save</button>
+            </div>
+            <p id="statusText" class="status">ዝግጁ ነው (Ready)</p>
+        </section>
+
+        <!-- ቀኝ በኩል፡ የተቀመጡ ቪዲዮዎች በምድብ -->
+        <section class="library-panel">
+            <div class="category-column">
+                <h3>📅 Daily Analysis Videos</h3>
+                <div id="dailyList" class="video-list">
+                    <!-- Daily ቪዲዮዎች እዚህ ይገባሉ -->
+                </div>
+            </div>
+
+            <div class="category-column">
+                <h3>📊 Weekly Analysis Videos</h3>
+                <div id="weeklyList" class="video-list">
+                    <!-- Weekly ቪዲዮዎች እዚህ ይገባሉ -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script src="scripts.js"></script>
+</body>
+</html>
