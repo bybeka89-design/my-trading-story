@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Trading Story - Forex Workspace</title>
+  <title>My Trading Story - Pro Trader Workspace</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -12,18 +12,19 @@
       <span class="badge">XAU / EUR / DXY</span>
       <h1 id="brandTitle">My Trading Story</h1>
     </div>
-    <div class="top-actions">
-      <button id="langBtn" class="lang-btn" type="button" onclick="toggleLanguage()">🌐 አማርኛ / English</button>
-    </div>
+    <button id="langBtn" class="lang-btn" type="button" onclick="toggleLanguage()">🌐 አማርኛ / English</button>
     <nav class="tabs" id="navTabs">
       <button class="tab-btn active" data-tab="dashboard" onclick="showTab('dashboard', this)">Dashboard</button>
       <button class="tab-btn" data-tab="journal" onclick="showTab('journal', this)">Trading Journal</button>
+      <button class="tab-btn" data-tab="strategy" onclick="showTab('strategy', this)">Strategy Checklist</button>
+      <button class="tab-btn" data-tab="strategyPlan" onclick="showTab('strategyPlan', this)">Strategy Plan</button>
       <button class="tab-btn" data-tab="morning" onclick="showTab('morning', this)">Morning Analysis</button>
       <button class="tab-btn" data-tab="weekly" onclick="showTab('weekly', this)">Weekly Analysis</button>
       <button class="tab-btn" data-tab="plan" onclick="showTab('plan', this)">Daily Trading Plan</button>
       <button class="tab-btn" data-tab="goals" onclick="showTab('goals', this)">Daily Goals & Review</button>
       <button class="tab-btn" data-tab="video" onclick="showTab('video', this)">Video Studio</button>
-      <button class="tab-btn" data-tab="coach" onclick="showTab('coach', this)">AI Coach</button>
+      <button class="tab-btn" data-tab="performance" onclick="showTab('performance', this)">Performance</button>
+      <button class="tab-btn" data-tab="bot" onclick="showTab('bot', this)">AI Bot</button>
       <button class="tab-btn" data-tab="settings" onclick="showTab('settings', this)">Settings</button>
     </nav>
   </header>
@@ -33,15 +34,21 @@
     <section id="dashboard" class="tab-content active">
       <div class="card">
         <h2 id="hDashboard">Dashboard Overview</h2>
-        <div class="grid-3" id="dashStats"></div>
+        <div class="grid-4" id="dashStats"></div>
       </div>
+
+      <div class="card">
+        <h3>Equity & Percentage Change Line Chart</h3>
+        <div id="dashLineChart" class="chart-box"></div>
+      </div>
+
       <div class="grid-2">
         <div class="card">
           <h3 id="hRecentTrades">Recent Trades</h3>
           <div id="dashRecentTrades"></div>
         </div>
         <div class="card">
-          <h3 id="hLatestReview">Latest Daily Review & Goal</h3>
+          <h3 id="hLatestReview">Latest Daily Review & Strategy</h3>
           <div id="dashLatestReview"></div>
         </div>
       </div>
@@ -86,7 +93,7 @@
         <label>Notes
           <textarea id="tNotes" rows="2" placeholder="Setup, BOS, session notes..."></textarea>
         </label>
-        <button class="btn-gold save-btn" type="button" onclick="saveTrade()">Save Trade</button>
+        <button class="btn-gold" type="button" onclick="saveTrade()">Save Trade</button>
       </div>
       <div class="card">
         <h3 id="hSavedTrades">Saved Trades History</h3>
@@ -94,7 +101,91 @@
       </div>
     </section>
 
-    <!-- 3. MORNING ANALYSIS -->
+    <!-- 3. STRATEGY CHECKLIST -->
+    <section id="strategy" class="tab-content">
+      <div class="card">
+        <h2 id="hStrategy">Strategy Checklist</h2>
+        <div class="step-block">
+          <div class="step-title">1. D1 bias is clear</div>
+          <div class="choice-row">
+            <button type="button" class="choice-btn" data-group="d1" data-val="Bullish ↑" onclick="selectChoice(this)">Bullish ↑</button>
+            <button type="button" class="choice-btn" data-group="d1" data-val="Bearish ↓" onclick="selectChoice(this)">Bearish ↓</button>
+            <button type="button" class="choice-btn warn-btn" data-group="d1" data-val="D1 bias is not selected" onclick="selectChoice(this)">D1 bias is not selected</button>
+          </div>
+        </div>
+
+        <div class="step-block">
+          <div class="step-title">2. H4 is at Support or Resistance</div>
+          <div class="choice-row">
+            <button type="button" class="choice-btn" data-group="h4" data-val="At Support" onclick="selectChoice(this)">At Support</button>
+            <button type="button" class="choice-btn" data-group="h4" data-val="At Resistance" onclick="selectChoice(this)">At Resistance</button>
+            <button type="button" class="choice-btn warn-btn" data-group="h4" data-val="H4 is not marked at Support or Resistance" onclick="selectChoice(this)">H4 is not marked at Support or Resistance</button>
+          </div>
+        </div>
+
+        <div class="step-block">
+          <div class="step-title">3. Range Box: price is in the zone (before entry)</div>
+          <div class="choice-row">
+            <button type="button" class="choice-btn" data-group="range" data-val="Premium" onclick="selectChoice(this)">Premium</button>
+            <button type="button" class="choice-btn" data-group="range" data-val="Discount" onclick="selectChoice(this)">Discount</button>
+            <button type="button" class="choice-btn warn-btn" data-group="range" data-val="Price is not in the Premium or Discount zone of the Range Box" onclick="selectChoice(this)">Price is not in the Premium or Discount zone of the Range Box</button>
+          </div>
+        </div>
+
+        <div class="step-block">
+          <div class="step-title">4. M15 confirmation (BOS / MSS)</div>
+          <div class="choice-row">
+            <button type="button" class="choice-btn" data-group="m15" data-val="Yes, M15 confirmed" onclick="selectChoice(this)">Yes, M15 confirmed</button>
+            <button type="button" class="choice-btn warn-btn" data-group="m15" data-val="M15 confirmation (BOS / MSS) has not appeared" onclick="selectChoice(this)">M15 confirmation (BOS / MSS) has not appeared</button>
+          </div>
+        </div>
+
+        <div id="setupStatusBox" class="status-banner wait-banner">WAIT — NO TRADE</div>
+
+        <div class="grid-2">
+          <label>Reward if this trade wins (R)
+            <input type="number" step="0.1" id="cRewardR" value="3" />
+          </label>
+          <div class="step-block">
+            <div class="step-title">Outcome</div>
+            <div class="choice-row">
+              <button type="button" class="choice-btn" data-group="outcome" data-val="Won" onclick="selectChoice(this)">Won</button>
+              <button type="button" class="choice-btn" data-group="outcome" data-val="Lost" onclick="selectChoice(this)">Lost</button>
+              <button type="button" class="choice-btn" data-group="outcome" data-val="Break even" onclick="selectChoice(this)">Break even</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <button class="btn-gold" type="button" onclick="recordChecklistResult()">Record Result (Won / Lost / BE)</button>
+          <button class="btn-secondary" type="button" onclick="logNoSetupLoss()">I entered without a full setup and lost</button>
+        </div>
+        <button class="btn-clear" type="button" onclick="clearChecklist()">Clear checklist</button>
+
+        <h3 class="sub-title">Results</h3>
+        <div class="grid-5" id="checklistStats"></div>
+      </div>
+    </section>
+
+    <!-- 4. STRATEGY PLAN -->
+    <section id="strategyPlan" class="tab-content">
+      <div class="card">
+        <h2 id="hStrategyPlan">My Trading Story Strategy Plan</h2>
+        <label>Strategy Name
+          <input type="text" id="spName" placeholder="D1 Bias + H4 S/R + Range Box + M15 BOS/MSS" />
+        </label>
+        <label>Strategy Description & Consistency Notes
+          <textarea id="spDesc" rows="4" placeholder="Describe your setup, win rate target, risk per trade ($25), max 1-2 trades/day, stop after 1 win or 2 losses..."></textarea>
+        </label>
+        <button class="btn-gold" type="button" onclick="saveStrategyPlan()">Save Strategy Plan</button>
+      </div>
+      <div class="card">
+        <h3>Saved Strategy Plans</h3>
+        <div id="strategyPlanList"></div>
+      </div>
+    </section>
+
+    <!-- 5. MORNING ANALYSIS -->
     <section id="morning" class="tab-content">
       <div class="card">
         <h2 id="hMorning">Morning Analysis</h2>
@@ -120,7 +211,7 @@
         <label>TradingView Link
           <input type="url" id="mLink" placeholder="https://www.tradingview.com/x/..." />
         </label>
-        <button class="btn-gold save-btn" type="button" onclick="saveSection('morning')">Save Morning Analysis</button>
+        <button class="btn-gold" type="button" onclick="saveSection('morning')">Save Morning Analysis</button>
       </div>
       <div class="card">
         <h3 id="hSavedMorning">Saved Morning Analyses</h3>
@@ -128,7 +219,7 @@
       </div>
     </section>
 
-    <!-- 4. WEEKLY ANALYSIS -->
+    <!-- 6. WEEKLY ANALYSIS -->
     <section id="weekly" class="tab-content">
       <div class="card">
         <h2 id="hWeekly">Weekly Analysis</h2>
@@ -138,7 +229,7 @@
         <label>TradingView Link
           <input type="url" id="wLink" placeholder="https://www.tradingview.com/x/..." />
         </label>
-        <button class="btn-gold save-btn" type="button" onclick="saveSection('weekly')">Save Weekly Analysis</button>
+        <button class="btn-gold" type="button" onclick="saveSection('weekly')">Save Weekly Analysis</button>
       </div>
       <div class="card">
         <h3 id="hSavedWeekly">Saved Weekly Analyses</h3>
@@ -146,7 +237,7 @@
       </div>
     </section>
 
-    <!-- 5. DAILY TRADING PLAN -->
+    <!-- 7. DAILY TRADING PLAN -->
     <section id="plan" class="tab-content">
       <div class="card">
         <h2 id="hPlan">Daily Trading Plan</h2>
@@ -165,7 +256,7 @@
         <label>Rules & Checklist
           <textarea id="pNotes" rows="3" placeholder="Wait for 15m BOS/MSS, check news, max 2 trades..."></textarea>
         </label>
-        <button class="btn-gold save-btn" type="button" onclick="saveSection('plan')">Save Daily Plan</button>
+        <button class="btn-gold" type="button" onclick="saveSection('plan')">Save Daily Plan</button>
       </div>
       <div class="card">
         <h3 id="hSavedPlan">Saved Daily Plans</h3>
@@ -173,7 +264,7 @@
       </div>
     </section>
 
-    <!-- 6. DAILY GOALS & END-OF-DAY REVIEW -->
+    <!-- 8. DAILY GOALS & END-OF-DAY REVIEW -->
     <section id="goals" class="tab-content">
       <div class="grid-2">
         <div class="card">
@@ -224,10 +315,21 @@
       </div>
     </section>
 
-    <!-- 7. VIDEO STUDIO -->
+    <!-- 9. VIDEO STUDIO -->
     <section id="video" class="tab-content">
       <div class="card">
-        <h2 id="hVideo">Video Studio</h2>
+        <h2 id="hVideo">Video Studio (Live Record & Links)</h2>
+        <p class="muted-note">Record your screen/TradingView session in the browser or save video/TradingView links to open in a new tab.</p>
+        <div class="grid-2">
+          <button class="btn-gold" type="button" onclick="startScreenRecord()">🔴 Start Recording Screen / TradingView</button>
+          <button class="btn-secondary" type="button" onclick="stopScreenRecord()">⏹ Stop & Download Recording</button>
+        </div>
+        <div id="recStatus" class="muted-note mt-12">Status: Ready</div>
+        <video id="liveRecorderPreview" controls class="video-player"></video>
+      </div>
+
+      <div class="card">
+        <h3>Save Video / TradingView Link</h3>
         <div class="grid-2">
           <label>Category
             <select id="vCategory">
@@ -237,48 +339,80 @@
             </select>
           </label>
           <label>Title / Pair
-            <input type="text" id="vTitle" placeholder="XAU/USD London Log" />
+            <input type="text" id="vTitle" placeholder="XAU/USD London Recap" />
           </label>
         </div>
         <label>TradingView / Video Link
           <input type="url" id="vLink" placeholder="https://www.tradingview.com/..." />
         </label>
-        <label>Notes
-          <textarea id="vNotes" rows="2" placeholder="Video points or chart notes..."></textarea>
-        </label>
-        <button class="btn-gold" type="button" onclick="saveVideoLog()">Save Video Log</button>
-      </div>
-      <div class="card">
-        <h3>Saved Video Logs</h3>
-        <div id="videoList"></div>
+        <button class="btn-blue" type="button" onclick="saveVideoLog()">Save Video Log</button>
+        <div id="videoList" class="mt-16"></div>
       </div>
     </section>
 
-    <!-- 8. AI COACH -->
-    <section id="coach" class="tab-content">
+    <!-- 10. PERFORMANCE -->
+    <section id="performance" class="tab-content">
       <div class="card">
-        <h2 id="hCoach">AI Coach</h2>
-        <p class="muted-note">Reviews your logged trades, risk limit, and daily reviews locally in your browser.</p>
-        <button class="btn-gold" type="button" onclick="runAiCoach()">Run AI Coach Analysis</button>
-        <div id="coachOutput" class="coach-box">Click "Run AI Coach Analysis" to review your discipline and risk.</div>
+        <h2 id="hPerformance">Performance & Strategy Consistency</h2>
+        <div class="grid-4" id="perfStats"></div>
+        <div id="perfStrategyBox" class="coach-box"></div>
+      </div>
+      <div class="card">
+        <h3>Breakdown by Pair</h3>
+        <div id="perfByPair"></div>
       </div>
     </section>
 
-    <!-- 9. SETTINGS -->
+    <!-- 11. AI BOT -->
+    <section id="bot" class="tab-content">
+      <div class="card">
+        <h2 id="hBot">AI Bot (Auto Journal & Strategy Analyzer)</h2>
+        <p class="muted-note">Automatically analyzes your journal trades, strategy checklist win rate, risk per trade, and daily reviews.</p>
+        <button class="btn-gold" type="button" onclick="runAutoAiBot()">Run Auto AI Analysis Now</button>
+        <div id="botOutput" class="coach-box"></div>
+      </div>
+    </section>
+
+    <!-- 12. SETTINGS -->
     <section id="settings" class="tab-content">
       <div class="card">
-        <h2 id="hSettings">Settings</h2>
-        <div class="grid-2">
+        <h2 id="hSettings">Settings & Account Capital</h2>
+        <div class="grid-3">
           <label>Workspace Title
             <input type="text" id="sTitle" value="My Trading Story" />
           </label>
+          <label>Account Size / Initial Deposit ($)
+            <input type="number" step="any" id="sAccountSize" value="5000" />
+          </label>
           <label>Default Risk Per Trade ($)
-            <input type="number" id="sRisk" value="25" />
+            <input type="number" step="any" id="sRisk" value="25" />
           </label>
         </div>
-        <button class="btn-blue" type="button" onclick="saveSettings()">Save Settings</button>
+        <button class="btn-blue" type="button" onclick="saveSettings()">Save Account & Settings</button>
+        <div id="accountSummaryBox" class="coach-box"></div>
+      </div>
+
+      <div class="card">
+        <h3>Deposits & Withdrawals Log</h3>
+        <div class="grid-3">
+          <label>Type
+            <select id="txType">
+              <option value="Deposit">Deposit (+)</option>
+              <option value="Withdrawal">Withdrawal (-)</option>
+            </select>
+          </label>
+          <label>Amount ($)
+            <input type="number" step="any" id="txAmount" placeholder="100" />
+          </label>
+          <label>Note
+            <input type="text" id="txNote" placeholder="Funded / payout note" />
+          </label>
+        </div>
+        <button class="btn-gold" type="button" onclick="saveTransaction()">Save Deposit / Withdrawal</button>
+        <div id="transactionsList" class="mt-16"></div>
+
         <div class="settings-actions">
-          <button class="btn-danger" type="button" onclick="clearAllData()">Reset All Saved Browser Data</button>
+          <button class="btn-danger" type="button" onclick="clearAllData()">Reset All Browser Data</button>
         </div>
       </div>
     </section>
