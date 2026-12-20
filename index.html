@@ -10,20 +10,43 @@
   <header class="topbar">
     <div class="brand">
       <span class="badge">XAU / EUR / DXY</span>
-      <h1>My Trading Story</h1>
+      <h1 id="brandTitle">My Trading Story</h1>
     </div>
     <nav class="tabs">
-      <button class="tab-btn active" onclick="showTab('journal', this)">Trading Journal</button>
+      <button class="tab-btn active" onclick="showTab('dashboard', this)">Dashboard</button>
+      <button class="tab-btn" onclick="showTab('journal', this)">Trading Journal</button>
       <button class="tab-btn" onclick="showTab('morning', this)">Morning Analysis</button>
       <button class="tab-btn" onclick="showTab('weekly', this)">Weekly Analysis</button>
       <button class="tab-btn" onclick="showTab('plan', this)">Daily Trading Plan</button>
       <button class="tab-btn" onclick="showTab('goals', this)">Daily Goals & Review</button>
+      <button class="tab-btn" onclick="showTab('video', this)">Video Studio</button>
+      <button class="tab-btn" onclick="showTab('analytics', this)">Performance Analytics</button>
+      <button class="tab-btn" onclick="showTab('bot', this)">AI Trading Bot</button>
+      <button class="tab-btn" onclick="showTab('settings', this)">Settings</button>
     </nav>
   </header>
 
   <main class="container">
+    <!-- 0. DASHBOARD -->
+    <section id="dashboard" class="tab-content active">
+      <div class="card">
+        <h2>Dashboard Overview</h2>
+        <div class="grid-3 stats-grid" id="dashStats"></div>
+      </div>
+      <div class="grid-2">
+        <div class="card">
+          <h3>Recent Trades</h3>
+          <div id="dashRecentTrades"></div>
+        </div>
+        <div class="card">
+          <h3>Latest Daily Review & Goal</h3>
+          <div id="dashLatestReview"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- 1. TRADING JOURNAL -->
-    <section id="journal" class="tab-content active">
+    <section id="journal" class="tab-content">
       <div class="card">
         <h2>Trading Journal</h2>
         <div class="grid-3">
@@ -196,6 +219,77 @@
           <button class="btn-gold" type="button" onclick="saveDailyReview()">Save Daily Review</button>
           <h4 class="sub-title">Saved Daily Reviews</h4>
           <div id="reviewsList"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. VIDEO STUDIO -->
+    <section id="video" class="tab-content">
+      <div class="card">
+        <h2>Video Studio (Morning / Weekly / Recap Links)</h2>
+        <div class="grid-2">
+          <label>Category
+            <select id="vCategory">
+              <option value="Morning Log">Morning Log</option>
+              <option value="Weekly Log">Weekly Log</option>
+              <option value="Trade Recap">Trade Recap</option>
+            </select>
+          </label>
+          <label>Title / Pair
+            <input type="text" id="vTitle" placeholder="XAU/USD London Session Log" />
+          </label>
+        </div>
+        <label>TradingView / Video Link
+          <input type="url" id="vLink" placeholder="https://www.tradingview.com/..." />
+        </label>
+        <label>Script / Notes
+          <textarea id="vNotes" rows="2" placeholder="Key points to cover..."></textarea>
+        </label>
+        <button class="btn-gold" type="button" onclick="saveVideoLog()">Save Video Log</button>
+      </div>
+      <div class="card">
+        <h3>Saved Video Logs</h3>
+        <div id="videoList"></div>
+      </div>
+    </section>
+
+    <!-- 7. PERFORMANCE ANALYTICS -->
+    <section id="analytics" class="tab-content">
+      <div class="card">
+        <h2>Performance Analytics</h2>
+        <div class="grid-3 stats-grid" id="analyticsSummary"></div>
+      </div>
+      <div class="card">
+        <h3>Breakdown by Instrument</h3>
+        <div id="analyticsByPair"></div>
+      </div>
+    </section>
+
+    <!-- 8. AI TRADING BOT -->
+    <section id="bot" class="tab-content">
+      <div class="card">
+        <h2>AI Trading Bot (Discipline & Risk Coach)</h2>
+        <p class="muted-note">Analyzes your logged trades, risk per trade, and daily reviews locally in your browser.</p>
+        <button class="btn-gold" type="button" onclick="runTradingBot()">Analyze My Trading Now</button>
+        <div id="botOutput" class="bot-box">Click the button above to generate your coaching report.</div>
+      </div>
+    </section>
+
+    <!-- 9. SETTINGS -->
+    <section id="settings" class="tab-content">
+      <div class="card">
+        <h2>Settings</h2>
+        <div class="grid-2">
+          <label>Workspace Title
+            <input type="text" id="sTitle" value="My Trading Story" />
+          </label>
+          <label>Default Risk Per Trade ($)
+            <input type="number" id="sRisk" value="25" />
+          </label>
+        </div>
+        <button class="btn-blue" type="button" onclick="saveSettings()">Save Settings</button>
+        <div class="settings-actions">
+          <button class="btn-danger" type="button" onclick="clearAllData()">Reset All Saved Browser Data</button>
         </div>
       </div>
     </section>
