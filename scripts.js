@@ -48,6 +48,7 @@ class VideoStorageDB {
   }
   open() {
     return new Promise((resolve, reject) => {
+      if (!('indexedDB' in window)) return reject(new Error('IndexedDB unavailable'));
       const req = indexedDB.open(this.dbName, 1);
       req.onupgradeneeded = () => {
         const db = req.result;
@@ -93,7 +94,14 @@ let currentLang = localStorage.getItem('mts_lang') || 'am';
 const choices = { d1: '', h4: '', range: '', m15: '', outcome: '' };
 let mediaRecorder = null;
 let recordedChunks = [];
-let latestRecordedBlob = null;
+
+function escapeHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
 
 function openModal(title, html) {
   document.getElementById('modalTitle').textContent = title;
@@ -115,17 +123,28 @@ function applyLanguage() {
     }
   });
 }
-function toggleLanguage() { currentLang = currentLang === 'am' ? 'en' : 'am'; localStorage.setItem('mts_lang', currentLang); applyLanguage(); }
+function toggleLanguage() {
+  currentLang = currentLang === 'am' ? 'en' : 'am';
+  localStorage.setItem('mts_lang', currentLang);
+  applyLanguage();
+}
 function showTab(tabId, btn) {
   document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
   document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-  document.getElementById(tabId).classList.add('active');
+  const target = document.getElementById(tabId);
+  if (target) target.classList.add('active');
   if (btn) btn.classList.add('active');
   refreshAllViews();
 }
 function getData(k) { try { return JSON.parse(localStorage.getItem(k)) || []; } catch (e) { return []; } }
 function setData(k, v) { localStorage.setItem(k, JSON.stringify(v)); }
-function deleteItem(key, idx, fn) { const arr = getData(key); arr.splice(idx, 1); setData(key, arr); if (fn) fn(); refreshAllViews(); }
+function deleteItem(key, idx, fn) {
+  const arr = getData(key);
+  arr.splice(idx, 1);
+  setData(key, arr);
+  if (fn) fn();
+  refreshAllViews();
+}
 
 function selectChoice(btn) {
   const g = btn.getAttribute('data-group');
@@ -149,14 +168,24 @@ function updateSetupBanner() {
 function syncChecklistStatsFromLogs() {
   const logs = getData('mts_checklist_logs');
   const s = { total: logs.length, won: 0, lost: 0, be: 0, rSum: 0 };
-  logs.forEach(x => { if (x.outcome === 'Won') { s.won++; s.rSum += parseFloat(x.rVal) || 0; } else if (x.outcome === 'Lost') { s.lost++; s.rSum -= 1; } else s.be++; });
+  logs.forEach(x => {
+    if (x.outcome === 'Won') { s.won++; s.rSum += parseFloat(x.rVal) || 0; }
+    else if (x.outcome === 'Lost') { s.lost++; s.rSum -= 1; }
+    else s.be++;
+  });
   localStorage.setItem('mts_checklist_stats', JSON.stringify(s));
 }
 function addChecklistEntry(outcome, rVal, fullSetup) {
   const logs = getData('mts_checklist_logs');
   const now = new Date();
-  logs.unshift({ id: Date.now(), date: now.toLocaleDateString(), isoDate: now.toISOString().slice(0, 10), d1: choices.d1 || '-', h4: choices.h4 || '-', range: choices.range || '-', m15: choices.m15 || '-', outcome, rVal: parseFloat(rVal) || 0, fullSetup });
-  setData('mts_checklist_logs', logs); syncChecklistStatsFromLogs(); refreshAllViews();
+  logs.unshift({
+    id: Date.now(), date: now.toLocaleDateString(), isoDate: now.toISOString().slice(0, 10),
+    d1: choices.d1 || '-', h4: choices.h4 || '-', range: choices.range || '-', m15: choices.m15 || '-',
+    outcome, rVal: parseFloat(rVal) || 0, fullSetup
+  });
+  setData('mts_checklist_logs', logs);
+  syncChecklistStatsFromLogs();
+  refreshAllViews();
 }
 function recordChecklistResult() { addChecklistEntry(choices.outcome || 'Won', parseFloat(document.getElementById('cRewardR').value) || 0, isFullSetupValid()); }
 function logNoSetupLoss() { addChecklistEntry('Lost', -1, false); }
@@ -167,10 +196,10 @@ function inspectChecklistLog(i) {
   const x = getData('mts_checklist_logs')[i];
   if (!x) return;
   openModal(`Checklist Trade — ${x.date}`, `
-    <div class="perf-row"><span>Outcome</span><strong>${x.outcome} (${x.outcome === 'Won' ? '+' + x.rVal + 'R' : x.outcome === 'Lost' ? '-1R' : '0R'})</strong></div>
+    <div class="perf-row"><span>Outcome</span><strong>${escapeHtml(x.outcome)} (${x.outcome === 'Won' ? '+' + x.rVal + 'R' : x.outcome === 'Lost' ? '-1R' : '0R'})</strong></div>
     <div class="perf-row"><span>Setup</span><strong>${x.fullSetup === false ? 'No Full Setup' : 'Full Setup'}</strong></div>
-    <div class="perf-row"><span>D1 / H4</span><strong>${x.d1} / ${x.h4}</strong></div>
-    <div class="perf-row"><span>Range / M15</span><strong>${x.range} / ${x.m15}</strong></div>
+    <div class="perf-row"><span>D1 / H4</span><strong>${escapeHtml(x.d1)} / ${escapeHtml(x.h4)}</strong></div>
+    <div class="perf-row"><span>Range / M15</span><strong>${escapeHtml(x.range)} / ${escapeHtml(x.m15)}</strong></div>
   `);
 }
 
@@ -208,10 +237,10 @@ function renderChecklistStats() {
     <div class="bar-track" style="margin-top:12px;"><div class="bar-blue" style="width:${winRate}%"></div><div class="bar-red" style="width:${lossRate}%"></div></div>`;
 
   document.getElementById('checklistLogsList').innerHTML = logs.map((x, i) => `
-    <div class="item-box" onclick="inspectChecklistLog(${i})">
-      <button class="del-btn" type="button" onclick="event.stopPropagation();deleteChecklistLog(${i})">Delete</button>
-      <strong>${x.date} | ${x.outcome} (${x.outcome === 'Won' ? '+' + x.rVal + 'R' : x.outcome === 'Lost' ? '-1R' : '0R'})</strong><br>
-      <span class="muted-sub">D1: ${x.d1} | H4: ${x.h4} | Zone: ${x.range} | M15: ${x.m15}</span>
+    <div class="item-box" data-cl-index="${i}">
+      <button class="del-btn" type="button" data-del-cl="${i}">Delete</button>
+      <strong>${escapeHtml(x.date)} | ${escapeHtml(x.outcome)} (${x.outcome === 'Won' ? '+' + x.rVal + 'R' : x.outcome === 'Lost' ? '-1R' : '0R'})</strong><br>
+      <span class="muted-sub">D1: ${escapeHtml(x.d1)} | H4: ${escapeHtml(x.h4)} | Zone: ${escapeHtml(x.range)} | M15: ${escapeHtml(x.m15)}</span>
     </div>`).join('') || '<p class="muted-sub">No checklist trades recorded yet.</p>';
 
   const now = new Date(), y = now.getFullYear(), m = now.getMonth(), first = new Date(y, m, 1).getDay(), days = new Date(y, m + 1, 0).getDate();
@@ -250,32 +279,32 @@ function inspectTrade(i) {
   if (!t) return;
   const bUrl = t.beforeLink || '', aUrl = t.afterLink || t.link || '';
   openModal(`${t.pair} (${t.dir}) — ${t.result}`, `
-    <div class="perf-row"><span>Date</span><strong>${t.date}</strong></div>
+    <div class="perf-row"><span>Date</span><strong>${escapeHtml(t.date)}</strong></div>
     <div class="perf-row"><span>P/L</span><strong class="${t.pnl >= 0 ? 'pos-txt' : 'neg-txt'}">$${t.pnl}</strong></div>
-    <div class="perf-row"><span>Entry / Exit</span><strong>${t.entry || '-'} / ${t.exit || '-'}</strong></div>
-    <div class="perf-row"><span>SL / TP / Lot</span><strong>${t.sl || '-'} / ${t.tp || '-'} / ${t.lot || '-'}</strong></div>
-    ${t.notes ? `<div class="coach-box">${t.notes}</div>` : ''}
+    <div class="perf-row"><span>Entry / Exit</span><strong>${escapeHtml(t.entry || '-')} / ${escapeHtml(t.exit || '-')}</strong></div>
+    <div class="perf-row"><span>SL / TP / Lot</span><strong>${escapeHtml(t.sl || '-')} / ${escapeHtml(t.tp || '-')} / ${escapeHtml(t.lot || '-')}</strong></div>
+    ${t.notes ? `<div class="coach-box">${escapeHtml(t.notes)}</div>` : ''}
     <div style="margin-top:12px;">
-      ${bUrl ? `<a class="tv-link" href="${bUrl}" target="_blank" rel="noopener noreferrer">📸 Open Before Link</a>` : ''}
-      ${aUrl ? `<a class="tv-link" href="${aUrl}" target="_blank" rel="noopener noreferrer">🏁 Open After Link</a>` : ''}
+      ${bUrl ? `<a class="tv-link" href="${escapeHtml(bUrl)}" target="_blank" rel="noopener noreferrer">📸 Open Before Link</a>` : ''}
+      ${aUrl ? `<a class="tv-link" href="${escapeHtml(aUrl)}" target="_blank" rel="noopener noreferrer">🏁 Open After Link</a>` : ''}
     </div>`);
 }
 
 function renderTrades() {
   document.getElementById('tradesList').innerHTML = getData('mts_trades').map((t, i) => {
     const bUrl = t.beforeLink || '', aUrl = t.afterLink || t.link || '';
-    return `<div class="item-box" onclick="inspectTrade(${i})">
-      <button class="del-btn" type="button" onclick="event.stopPropagation();deleteItem('mts_trades',${i},renderTrades)">Delete</button>
-      <strong>📅 ${t.date} | ${t.pair} (${t.dir}) — ${t.result}</strong> | P/L: $${t.pnl}
-      ${t.notes ? `<br>${t.notes}` : ''}
-      ${bUrl ? `<br><a class="tv-link" onclick="event.stopPropagation()" href="${bUrl}" target="_blank" rel="noopener noreferrer">📸 Before</a>` : ''}
-      ${aUrl ? `<a class="tv-link" onclick="event.stopPropagation()" href="${aUrl}" target="_blank" rel="noopener noreferrer">🏁 After</a>` : ''}
+    return `<div class="item-box" data-trade-index="${i}">
+      <button class="del-btn" type="button" data-del-trade="${i}">Delete</button>
+      <strong>📅 ${escapeHtml(t.date)} | ${escapeHtml(t.pair)} (${escapeHtml(t.dir)}) — ${escapeHtml(t.result)}</strong> | P/L: $${t.pnl}
+      ${t.notes ? `<br>${escapeHtml(t.notes)}` : ''}
+      ${bUrl ? `<br><a class="tv-link" href="${escapeHtml(bUrl)}" target="_blank" rel="noopener noreferrer">📸 Before</a>` : ''}
+      ${aUrl ? `<a class="tv-link" href="${escapeHtml(aUrl)}" target="_blank" rel="noopener noreferrer">🏁 After</a>` : ''}
     </div>`;
   }).join('') || '<p style="color:#94a3b8;">No trades saved yet.</p>';
 }
 
 function saveStrategyPlan() { const name = document.getElementById('spName').value.trim(), desc = document.getElementById('spDesc').value.trim(); if (!name && !desc) return; const arr = getData('mts_strategy_plans'); arr.unshift({ date: new Date().toLocaleDateString(), name: name || 'Strategy Plan', desc }); setData('mts_strategy_plans', arr); document.getElementById('spName').value = ''; document.getElementById('spDesc').value = ''; renderStrategyPlans(); renderDashboard(); }
-function renderStrategyPlans() { document.getElementById('strategyPlanList').innerHTML = getData('mts_strategy_plans').map((p, i) => `<div class="item-box"><button class="del-btn" onclick="deleteItem('mts_strategy_plans',${i},renderStrategyPlans)">Delete</button><strong>📘 ${p.name}</strong> (${p.date})<br>${p.desc}</div>`).join('') || '<p style="color:#94a3b8;">No strategy plan saved yet.</p>'; }
+function renderStrategyPlans() { document.getElementById('strategyPlanList').innerHTML = getData('mts_strategy_plans').map((p, i) => `<div class="item-box"><button class="del-btn" type="button" data-del-key="mts_strategy_plans" data-del-idx="${i}">Delete</button><strong>📘 ${escapeHtml(p.name)}</strong> (${escapeHtml(p.date)})<br>${escapeHtml(p.desc)}</div>`).join('') || '<p style="color:#94a3b8;">No strategy plan saved yet.</p>'; }
 
 function saveSection(type) {
   const date = new Date().toLocaleDateString();
@@ -285,16 +314,16 @@ function saveSection(type) {
   renderSections();
 }
 function renderSections() {
-  document.getElementById('morningList').innerHTML = getData('mts_morning').map((m, i) => `<div class="item-box"><button class="del-btn" onclick="deleteItem('mts_morning',${i},renderSections)">Delete</button><strong>📅 ${m.date} | ${m.bias} (${m.session})</strong><br>${m.notes}${m.link ? `<br><a class="tv-link" href="${m.link}" target="_blank" rel="noopener noreferrer">📈 Open Link</a>` : ''}</div>`).join('') || '<p style="color:#94a3b8;">No morning analysis yet.</p>';
-  document.getElementById('weeklyList').innerHTML = getData('mts_weekly').map((w, i) => `<div class="item-box"><button class="del-btn" onclick="deleteItem('mts_weekly',${i},renderSections)">Delete</button><strong>📅 ${w.date}</strong><br>${w.notes}${w.link ? `<br><a class="tv-link" href="${w.link}" target="_blank" rel="noopener noreferrer">📈 Open Link</a>` : ''}</div>`).join('') || '<p style="color:#94a3b8;">No weekly analysis yet.</p>';
-  document.getElementById('planList').innerHTML = getData('mts_plan').map((p, i) => `<div class="item-box"><button class="del-btn" onclick="deleteItem('mts_plan',${i},renderSections)">Delete</button><strong>📅 ${p.date} | ${p.pair} | Risk: $${p.risk}</strong><br>${p.notes}</div>`).join('') || '<p style="color:#94a3b8;">No daily plan yet.</p>';
+  document.getElementById('morningList').innerHTML = getData('mts_morning').map((m, i) => `<div class="item-box"><button class="del-btn" type="button" data-del-key="mts_morning" data-del-idx="${i}">Delete</button><strong>📅 ${escapeHtml(m.date)} | ${escapeHtml(m.bias)} (${escapeHtml(m.session)})</strong><br>${escapeHtml(m.notes)}${m.link ? `<br><a class="tv-link" href="${escapeHtml(m.link)}" target="_blank" rel="noopener noreferrer">📈 Open Link</a>` : ''}</div>`).join('') || '<p style="color:#94a3b8;">No morning analysis yet.</p>';
+  document.getElementById('weeklyList').innerHTML = getData('mts_weekly').map((w, i) => `<div class="item-box"><button class="del-btn" type="button" data-del-key="mts_weekly" data-del-idx="${i}">Delete</button><strong>📅 ${escapeHtml(w.date)}</strong><br>${escapeHtml(w.notes)}${w.link ? `<br><a class="tv-link" href="${escapeHtml(w.link)}" target="_blank" rel="noopener noreferrer">📈 Open Link</a>` : ''}</div>`).join('') || '<p style="color:#94a3b8;">No weekly analysis yet.</p>';
+  document.getElementById('planList').innerHTML = getData('mts_plan').map((p, i) => `<div class="item-box"><button class="del-btn" type="button" data-del-key="mts_plan" data-del-idx="${i}">Delete</button><strong>📅 ${escapeHtml(p.date)} | ${escapeHtml(p.pair)} | Risk: $${escapeHtml(p.risk)}</strong><br>${escapeHtml(p.notes)}</div>`).join('') || '<p style="color:#94a3b8;">No daily plan yet.</p>';
 }
 
 function saveMorningGoal() { const arr = getData('mts_goals'); arr.unshift({ date: new Date().toLocaleDateString(), goal: document.getElementById('gTrade').value.trim(), max: document.getElementById('gMaxTrades').value, news: document.getElementById('gNews').value }); setData('mts_goals', arr); document.getElementById('gTrade').value = ''; renderGoalsAndReviews(); }
 function saveDailyReview() { const arr = getData('mts_reviews'); arr.unshift({ date: new Date().toLocaleDateString(), plan: document.getElementById('rPlan').value, risk: document.getElementById('rRisk').value, mistake: document.getElementById('rMistake').value, improve: document.getElementById('rImprove').value }); setData('mts_reviews', arr); renderGoalsAndReviews(); renderDashboard(); }
 function renderGoalsAndReviews() {
-  document.getElementById('goalsList').innerHTML = getData('mts_goals').map((g, i) => `<div class="item-box"><button class="del-btn" onclick="deleteItem('mts_goals',${i},renderGoalsAndReviews)">Delete</button><strong>📅 ${g.date}</strong> | ${g.max} | News: ${g.news}<br>${g.goal}</div>`).join('') || '<p style="color:#94a3b8;">No goals saved yet.</p>';
-  document.getElementById('reviewsList').innerHTML = getData('mts_reviews').map((r, i) => `<div class="item-box"><button class="del-btn" onclick="deleteItem('mts_reviews',${i},renderGoalsAndReviews)">Delete</button><strong>📅 ${r.date}</strong><br>Plan: ${r.plan} | Risk: ${r.risk} | Mistakes: ${r.mistake} | Next: ${r.improve}</div>`).join('') || '<p style="color:#94a3b8;">No reviews saved yet.</p>';
+  document.getElementById('goalsList').innerHTML = getData('mts_goals').map((g, i) => `<div class="item-box"><button class="del-btn" type="button" data-del-key="mts_goals" data-del-idx="${i}">Delete</button><strong>📅 ${escapeHtml(g.date)}</strong> | ${escapeHtml(g.max)} | News: ${escapeHtml(g.news)}<br>${escapeHtml(g.goal)}</div>`).join('') || '<p style="color:#94a3b8;">No goals saved yet.</p>';
+  document.getElementById('reviewsList').innerHTML = getData('mts_reviews').map((r, i) => `<div class="item-box"><button class="del-btn" type="button" data-del-key="mts_reviews" data-del-idx="${i}">Delete</button><strong>📅 ${escapeHtml(r.date)}</strong><br>Plan: ${escapeHtml(r.plan)} | Risk: ${escapeHtml(r.risk)} | Mistakes: ${escapeHtml(r.mistake)} | Next: ${escapeHtml(r.improve)}</div>`).join('') || '<p style="color:#94a3b8;">No reviews saved yet.</p>';
 }
 
 // VIDEO STUDIO (Record + Save to IndexedDB + Play Modal)
@@ -307,10 +336,8 @@ async function startScreenRecord() {
     mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recordedChunks.push(e.data); };
     mediaRecorder.onstop = async () => {
       const blob = new Blob(recordedChunks, { type: 'video/webm' });
-      latestRecordedBlob = blob;
       const url = URL.createObjectURL(blob);
       document.getElementById('liveRecorderPreview').src = url;
-
       const id = 'rec_' + Date.now();
       try {
         await videoDB.saveVideo({ id, blob, name: `recording-${Date.now()}.webm` });
@@ -322,7 +349,6 @@ async function startScreenRecord() {
       } catch (e) {
         statusEl.textContent = 'Status: Video too large for browser storage; downloaded file instead';
       }
-
       const a = document.createElement('a');
       a.href = url;
       a.download = `my-trading-story-${Date.now()}.webm`;
@@ -344,7 +370,6 @@ async function saveVideoLog() {
   const file = fileInput.files && fileInput.files[0];
   const id = 'vid_' + Date.now();
   let hasVideo = false;
-
   if (file) {
     try {
       await videoDB.saveVideo({ id, blob: file, name: file.name });
@@ -376,25 +401,27 @@ async function inspectVideo(i) {
   if (!v) return;
   let playerHtml = '';
   if (v.hasVideo && v.id) {
-    const rec = await videoDB.getVideo(v.id);
-    if (rec && rec.blob) {
-      const url = URL.createObjectURL(rec.blob);
-      playerHtml = `<video src="${url}" controls autoplay class="video-player"></video><br><a class="tv-link" href="${url}" download="${rec.name || 'video.webm'}">⬇ Download Saved Video</a>`;
-    }
+    try {
+      const rec = await videoDB.getVideo(v.id);
+      if (rec && rec.blob) {
+        const url = URL.createObjectURL(rec.blob);
+        playerHtml = `<video src="${url}" controls autoplay class="video-player"></video><br><a class="tv-link" href="${url}" download="${escapeHtml(rec.name || 'video.webm')}">⬇ Download Saved Video</a>`;
+      }
+    } catch (e) {}
   }
   openModal(`${v.category} — ${v.title}`, `
-    <div class="perf-row"><span>Date</span><strong>${v.date}</strong></div>
+    <div class="perf-row"><span>Date</span><strong>${escapeHtml(v.date)}</strong></div>
     ${playerHtml}
-    ${v.link ? `<a class="tv-link" href="${v.link}" target="_blank" rel="noopener noreferrer">▶ Open Link</a>` : (!playerHtml ? '<p class="muted-sub">No video or link saved.</p>' : '')}
+    ${v.link ? `<a class="tv-link" href="${escapeHtml(v.link)}" target="_blank" rel="noopener noreferrer">▶ Open Link</a>` : (!playerHtml ? '<p class="muted-sub">No video or link saved.</p>' : '')}
   `);
 }
 
 function renderVideos() {
   document.getElementById('videoList').innerHTML = getData('mts_videos').map((v, i) => `
-    <div class="item-box" onclick="inspectVideo(${i})">
-      <button class="del-btn" type="button" onclick="event.stopPropagation();deleteVideoLog(${i})">Delete</button>
-      <strong>🎬 ${v.date} | [${v.category}] ${v.title}</strong> ${v.hasVideo ? '<span class="pos-txt">(Saved Video)</span>' : ''}
-      ${v.link ? `<br><a class="tv-link" onclick="event.stopPropagation()" href="${v.link}" target="_blank" rel="noopener noreferrer">▶ Open Link</a>` : ''}
+    <div class="item-box" data-video-index="${i}">
+      <button class="del-btn" type="button" data-del-video="${i}">Delete</button>
+      <strong>🎬 ${escapeHtml(v.date)} | [${escapeHtml(v.category)}] ${escapeHtml(v.title)}</strong> ${v.hasVideo ? '<span class="pos-txt">(Saved Video)</span>' : ''}
+      ${v.link ? `<br><a class="tv-link" href="${escapeHtml(v.link)}" target="_blank" rel="noopener noreferrer">▶ Open Link</a>` : ''}
     </div>`).join('') || '<p style="color:#94a3b8;">No video logs yet.</p>';
 }
 
@@ -452,9 +479,9 @@ function renderDashboard() {
   renderLineChart(m.pctPoints, m.accountSize + m.netPnl);
   document.getElementById('dashPerfMetrics').innerHTML = `<div class="perf-row"><span>Net P/L</span><span class="${m.netPnl >= 0 ? 'pos-txt' : 'neg-txt'}">${m.netPnl >= 0 ? '+' : ''}$${m.netPnl.toFixed(2)}</span></div><div class="perf-row"><span>Profit Factor</span><strong>${m.profitFactor}</strong></div><div class="perf-row"><span>Expectancy ($)</span><strong>$${m.avgTradeDollar.toFixed(2)}</strong></div><div class="perf-row"><span>Expectancy (%)</span><strong>${m.expectancyPct.toFixed(2)}%</strong></div><div class="perf-row"><span>Gross Profit / Loss</span><span>+$${m.grossProfit.toFixed(2)} / -$${m.grossLoss.toFixed(2)}</span></div>`;
   renderCalendarGrid(trades, m.accountSize);
-  document.getElementById('dashRecentTrades').innerHTML = trades.slice(0, 3).map((t, i) => `<div class="item-box" onclick="inspectTrade(${i})"><strong>${t.date} — ${t.pair} (${t.dir}) ${t.result}</strong> | $${t.pnl}</div>`).join('') || '<p style="color:#94a3b8;">No recent trades.</p>';
+  document.getElementById('dashRecentTrades').innerHTML = trades.slice(0, 3).map((t, i) => `<div class="item-box" data-trade-index="${i}"><strong>${escapeHtml(t.date)} — ${escapeHtml(t.pair)} (${escapeHtml(t.dir)}) ${escapeHtml(t.result)}</strong> | $${t.pnl}</div>`).join('') || '<p style="color:#94a3b8;">No recent trades.</p>';
   const lr = reviews[0], lsp = plans[0];
-  document.getElementById('dashLatestReview').innerHTML = `${lsp ? `<div class="item-box"><strong>Strategy Plan:</strong> ${lsp.name}</div>` : '<p style="color:#94a3b8;">No strategy plan saved.</p>'}${lr ? `<div class="item-box"><strong>Latest Review (${lr.date}):</strong> Plan: ${lr.plan} | Risk: ${lr.risk}</div>` : '<p style="color:#94a3b8;">No review saved.</p>'}`;
+  document.getElementById('dashLatestReview').innerHTML = `${lsp ? `<div class="item-box"><strong>Strategy Plan:</strong> ${escapeHtml(lsp.name)}</div>` : '<p style="color:#94a3b8;">No strategy plan saved.</p>'}${lr ? `<div class="item-box"><strong>Latest Review (${escapeHtml(lr.date)}):</strong> Plan: ${escapeHtml(lr.plan)} | Risk: ${escapeHtml(lr.risk)}</div>` : '<p style="color:#94a3b8;">No review saved.</p>'}`;
 }
 
 function renderPerformance() {
@@ -472,7 +499,7 @@ function runAutoAiBot() {
 
 function saveSettings() { const title = document.getElementById('sTitle').value.trim() || 'My Trading Story'; const accountSize = parseFloat(document.getElementById('sAccountSize').value) || 0; const risk = parseFloat(document.getElementById('sRisk').value) || 25; localStorage.setItem('mts_settings', JSON.stringify({ title, accountSize, risk })); document.getElementById('brandTitle').textContent = title; document.getElementById('pRisk').value = risk; refreshAllViews(); }
 function saveTransaction() { const type = document.getElementById('txType').value, amount = parseFloat(document.getElementById('txAmount').value) || 0, note = document.getElementById('txNote').value.trim(); if (!amount) return; const arr = getData('mts_tx'); arr.unshift({ date: new Date().toLocaleDateString(), type, amount, note }); setData('mts_tx', arr); document.getElementById('txAmount').value = ''; document.getElementById('txNote').value = ''; renderTransactions(); renderAccountSummary(); }
-function renderTransactions() { document.getElementById('transactionsList').innerHTML = getData('mts_tx').map((tx, i) => `<div class="item-box"><button class="del-btn" onclick="deleteItem('mts_tx',${i},renderTransactions)">Delete</button><strong>${tx.type === 'Deposit' ? '➕ Deposit' : '➖ Withdrawal'} — $${tx.amount.toFixed(2)}</strong> (${tx.date})${tx.note ? `<br>${tx.note}` : ''}</div>`).join('') || '<p style="color:#94a3b8;">No deposits or withdrawals recorded yet.</p>'; }
+function renderTransactions() { document.getElementById('transactionsList').innerHTML = getData('mts_tx').map((tx, i) => `<div class="item-box"><button class="del-btn" type="button" data-del-key="mts_tx" data-del-idx="${i}">Delete</button><strong>${tx.type === 'Deposit' ? '➕ Deposit' : '➖ Withdrawal'} — $${tx.amount.toFixed(2)}</strong> (${escapeHtml(tx.date)})${tx.note ? `<br>${escapeHtml(tx.note)}` : ''}</div>`).join('') || '<p style="color:#94a3b8;">No deposits or withdrawals recorded yet.</p>'; }
 function renderAccountSummary() { const s = JSON.parse(localStorage.getItem('mts_settings')) || { accountSize: 5000, risk: 25 }; const tx = getData('mts_tx'), trades = getData('mts_trades'); const dep = tx.filter(x => x.type === 'Deposit').reduce((a, b) => a + b.amount, 0), wd = tx.filter(x => x.type === 'Withdrawal').reduce((a, b) => a + b.amount, 0), pnl = trades.reduce((a, b) => a + (parseFloat(b.pnl) || 0), 0); document.getElementById('accountSummaryBox').textContent = `Account Size: $${s.accountSize.toFixed(2)} | Deposits: +$${dep.toFixed(2)} | Withdrawals: -$${wd.toFixed(2)} | Trade P/L: $${pnl.toFixed(2)}\nEstimated Balance: $${(s.accountSize + dep - wd + pnl).toFixed(2)} | Risk/Trade: $${s.risk}`; }
 
 function exportBackup() { const payload = { exportedAt: new Date().toISOString(), lang: currentLang }; STORAGE_KEYS.forEach(k => payload[k] = localStorage.getItem(k)); const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `my-trading-story-backup-${new Date().toISOString().slice(0, 10)}.json`; a.click(); URL.revokeObjectURL(url); }
@@ -482,4 +509,80 @@ function loadSettings() { const s = JSON.parse(localStorage.getItem('mts_setting
 function renderAllLists() { renderTrades(); renderSections(); renderGoalsAndReviews(); renderVideos(); renderStrategyPlans(); renderTransactions(); }
 function refreshAllViews() { renderDashboard(); renderChecklistStats(); renderPerformance(); renderAccountSummary(); runAutoAiBot(); }
 
-window.addEventListener('DOMContentLoaded', () => { loadSettings(); applyLanguage(); renderAllLists(); refreshAllViews(); });
+function bindEvents() {
+  document.getElementById('langBtn').addEventListener('click', toggleLanguage);
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => showTab(btn.getAttribute('data-tab'), btn));
+  });
+  document.querySelectorAll('.choice-btn').forEach(btn => {
+    btn.addEventListener('click', () => selectChoice(btn));
+  });
+
+  document.getElementById('saveTradeBtn').addEventListener('click', saveTrade);
+  document.getElementById('recordChecklistBtn').addEventListener('click', recordChecklistResult);
+  document.getElementById('logNoSetupLossBtn').addEventListener('click', logNoSetupLoss);
+  document.getElementById('clearChecklistBtn').addEventListener('click', clearChecklist);
+  document.getElementById('saveStrategyPlanBtn').addEventListener('click', saveStrategyPlan);
+  document.getElementById('saveMorningBtn').addEventListener('click', () => saveSection('morning'));
+  document.getElementById('saveWeeklyBtn').addEventListener('click', () => saveSection('weekly'));
+  document.getElementById('savePlanBtn').addEventListener('click', () => saveSection('plan'));
+  document.getElementById('saveGoalBtn').addEventListener('click', saveMorningGoal);
+  document.getElementById('saveReviewBtn').addEventListener('click', saveDailyReview);
+  document.getElementById('startRecBtn').addEventListener('click', startScreenRecord);
+  document.getElementById('stopRecBtn').addEventListener('click', stopScreenRecord);
+  document.getElementById('saveVideoBtn').addEventListener('click', saveVideoLog);
+  document.getElementById('runBotBtn').addEventListener('click', runAutoAiBot);
+  document.getElementById('saveSettingsBtn').addEventListener('click', saveSettings);
+  document.getElementById('saveTxBtn').addEventListener('click', saveTransaction);
+  document.getElementById('exportBackupBtn').addEventListener('click', exportBackup);
+  document.getElementById('importBackupInput').addEventListener('change', importBackup);
+  document.getElementById('clearAllDataBtn').addEventListener('click', clearAllData);
+  document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+  document.getElementById('detailModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+
+  document.addEventListener('click', e => {
+    const delTrade = e.target.closest('[data-del-trade]');
+    if (delTrade) { e.stopPropagation(); deleteItem('mts_trades', Number(delTrade.getAttribute('data-del-trade')), renderTrades); return; }
+
+    const delCl = e.target.closest('[data-del-cl]');
+    if (delCl) { e.stopPropagation(); deleteChecklistLog(Number(delCl.getAttribute('data-del-cl'))); return; }
+
+    const delVideo = e.target.closest('[data-del-video]');
+    if (delVideo) { e.stopPropagation(); deleteVideoLog(Number(delVideo.getAttribute('data-del-video'))); return; }
+
+    const delKey = e.target.closest('[data-del-key]');
+    if (delKey) {
+      e.stopPropagation();
+      const key = delKey.getAttribute('data-del-key');
+      const idx = Number(delKey.getAttribute('data-del-idx'));
+      const map = {
+        mts_strategy_plans: renderStrategyPlans,
+        mts_morning: renderSections,
+        mts_weekly: renderSections,
+        mts_plan: renderSections,
+        mts_goals: renderGoalsAndReviews,
+        mts_reviews: renderGoalsAndReviews,
+        mts_tx: renderTransactions
+      };
+      deleteItem(key, idx, map[key]);
+      return;
+    }
+
+    const tradeRow = e.target.closest('[data-trade-index]');
+    if (tradeRow && !e.target.closest('a')) { inspectTrade(Number(tradeRow.getAttribute('data-trade-index'))); return; }
+
+    const clRow = e.target.closest('[data-cl-index]');
+    if (clRow) { inspectChecklistLog(Number(clRow.getAttribute('data-cl-index'))); return; }
+
+    const videoRow = e.target.closest('[data-video-index]');
+    if (videoRow && !e.target.closest('a')) { inspectVideo(Number(videoRow.getAttribute('data-video-index'))); }
+  });
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  bindEvents();
+  loadSettings();
+  applyLanguage();
+  renderAllLists();
+  refreshAllViews();
+});
