@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="am"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Trading Story</title>
+<style>
+*{box-sizing:border-box}body{font-family:Arial,sans-serif;background:#f4f5f7;color:#222;max-width:900px;margin:auto;padding:14px}
+button,input,select,textarea{font:inherit;padding:9px;border:1px solid #ccc;border-radius:10px;background:#fff}
+button{cursor:pointer}input,textarea,.box select{width:100%}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}nav button{border-radius:20px}button.on{background:#d6e8fb}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.box,.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:12px}
+.card{background:#e9edf3;margin:0}.card b{display:block;font-size:24px}
+label{display:block;font-size:13px;margin-top:8px}.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.d{min-height:50px;background:#eee;border-radius:8px;font-size:12px;padding:4px;cursor:pointer}.w{background:#cdeed6}.l{background:#f6d2d0}
+img,video{max-width:100%;border-radius:8px;margin-top:6px}td,th{padding:5px;text-align:left}
+</style></head><body>
+<div style="display:flex;gap:8px"><select id="ac" style="flex:1"></select><button id="add">Add account</button><button id="lg">EN / አማ</button></div>
+<nav id="nav"></nav><main id="m"></main>
+<script>
+const T=[['Dashboard','ዳሽቦርድ'],['Journal','ጆርናል'],['Performance','ፐርፎርማንስ'],['Morning Analysis','የጠዋት ትንተና'],['Daily Plan','ዴይሊ ፕላን'],['Weekly Analysis','የሳምንት ትንተና'],['Weekly Journal','የሳምንት ጆርናል'],['Monthly Journal','የወር ጆርናል'],['Video Studio','ቪዲዮ ስቱዲዮ'],['Checklist','ቼክ ሊስት'],['Strategies','ስትራቴጂ'],['AI Review','ሪቪው']];
+const mk=(name,start)=>({name,start,trades:[],notes:{},checks:{},rules:['Waited for confirmation','Risk under 1%','Followed plan','No revenge trade'],strategies:['Breakout','Reversal']});
+let db=JSON.parse(localStorage.mts||'null')||{i:0,lang:0,a:[mk('Account 1',10000),mk('Account 2',5000)]},tab=0,key={},sel='';
+const $=s=>document.querySelector(s),A=()=>db.a[db.i],save=()=>localStorage.mts=JSON.stringify(db);
+const L=(e,a)=>db.lang?a:e,esc=s=>String(s??'').replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),today=()=>iso(new Date()),money=n=>(n<0?'-$':'$')+Math.abs(n).toFixed(2);
+let idb;const open=indexedDB.open('mtsf',1);open.onupgradeneeded=()=>open.result.createObjectStore('f');open.onsuccess=()=>{idb=open.result;draw()};
+const put=(k,f)=>new Promise((ok,no)=>{const t=idb.transaction('f','readwrite');t.objectStore('f').put(f,k);t.oncomplete=ok;t.onabort=no});
+function media(){document.querySelectorAll('[data-f]').forEach(el=>{const q=idb.transaction('f').objectStore('f').get(el.dataset.f);q.onsuccess=()=>{if(q.result)el.src=URL.createObjectURL(q.result)}})}
+function S(t){const w=t.filter(x=>x.pnl>0),l=t.filter(x=>x.pnl<0),sum=a=>a.reduce((s,x)=>s+x.pnl,0),gw=sum(w),gl=-sum(l);
+return{n:t.length,net:sum(t),wr:t.length?Math.round(w.length/t.length*100):0,pf:gl?(gw/gl).toFixed(2):gw?'∞':'0',aw:w.length?gw/w.length:0,al:l.length?gl/l.length:0}}
+const cards=a=>'<div class="g">'+a.map(c=>`<div class="card">${c[0]}<b>${c[1]}</b></div>`).join('')+'</div><br>';
+const full=t=>{const s=S(t);return cards([['Trades',s.n],['Net P&L',money(s.net)],['Win rate',s.wr+'%'],['Profit factor',s.pf],['Avg win',money(s.aw)],['Avg loss',money(s.al)]])};
+function cons(prefix){let d=0,n=0;for(const[k,v]of Object.entries(A().checks))if(k.startsWith(prefix))A().rules.forEach(r=>{n++;if(v[r])d++});return n?Math.round(d/n*100):0}
+function week(s){const d=new Date(s+'T12:00');d.setDate(d.getDate()-(d.getDay()+6)%7);return iso(d)}
+function byDay(){const n=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];return n.map((d,i)=>{const t=A().trades.filter(x=>new Date(x.date+'T12:00').getDay()===i);return{d,...S(t)}}).filter(x=>x.n)}
+const dayTable=()=>'<div class="box"><table><tr><th>Day</th><th>Trades</th><th>Win</th><th>P&L</th></tr>'+byDay().map(x=>`<tr><td>${x.d}</td><td>${x.n}</td><td>${x.wr}%</td><td>${money(x.net)}</td></tr>`).join('')+'</table></div>';
+const F=(id,label,type='text',v='')=>`<label>${label}</label>`+(type=='area'?`<textarea id="${id}">${esc(v)}</textarea>`:`<input id="${id}" type="${type}" step="any" value="${esc(v)}">`);
+// notes pages: analysis, plans, journals and videos
+function notes(kind,type,fields,video){
+let k=key[kind]||(type=='month'?today().slice(0,7):today());if(kind[0]=='w')k=week(k);
+const all=A().notes[kind]=A().notes[kind]||{},e=all[k]||{};
+const view=(o,k)=>(o.link&&/^https?:/.test(o.link)?`<a href="${esc(o.link)}" target="_blank">▶ Video link</a><br>`:'')+(o.file?`<video controls data-f="${o.file}"></video>`:'');
+let stat=kind=='wj'||kind=='w'?full(A().trades.filter(x=>week(x.date)==k)):kind=='mj'?full(A().trades.filter(x=>x.date.startsWith(k)))+cards([['Consistency',cons(k)+'%']]):'';
+return `<div class="box">${F('k',L('Date','ቀን'),type,k)}${stat}${fields.map((f,i)=>F('n'+i,f,'area',e['n'+i])).join('')}${video?F('link','Video link','url',e.link)+F('file',L('Or video file','ወይም ቪዲዮ ፋይል'),'file')+view(e):''}<p><button id="sv">${L('Save','አስቀምጥ')}</button></p></div>`+
+Object.keys(all).sort().reverse().map(d=>`<div class="box"><b>${d}</b>${fields.map((f,i)=>all[d]['n'+i]?`<p><i>${f}:</i> ${esc(all[d]['n'+i])}</p>`:'').join('')}<br><button data-open="${d}">Open</button> <button data-del="${d}">Delete</button></div>`).join('')}
+const N={3:['m','date',['Bias','Key levels','News','Plan'],1],4:['p','date',['Daily trading plan']],5:['w','date',['Chart markup analysis','Next week'],1],6:['wj','date',['Review','Mistakes','Lessons','Goals']],7:['mj','month',['Review','Mistakes','Lessons','Goals']],8:['v','date',['Title / notes'],1]};
+function draw(){
+$('#ac').innerHTML=db.a.map((a,i)=>`<option value="${i}" ${i==db.i?'selected':''}>${esc(a.name)} ($${a.start})</option>`).join('');
+$('#nav').innerHTML=T.map((t,i)=>`<button data-t="${i}" class="${i==tab?'on':''}">${t[db.lang]}</button>`).join('');
+const a=A(),s=S(a.trades);let h='';
+if(tab==0){const m=key.cal||today().slice(0,7),[y,mo]=m.split('-').map(Number);
+h=cards([['Balance',money(a.start+s.net)],['P&L',money(s.net)],['Trades',s.n],['Consistency',cons(m)+'%']])+`<div class="box">${F('cal','Month','month',m)}<div class="cal">`+'<div></div>'.repeat(new Date(y,mo-1,1).getDay());
+for(let d=1;d<=new Date(y,mo,0).getDate();d++){const k=m+'-'+String(d).padStart(2,'0'),t=a.trades.filter(x=>x.date==k),n=S(t).net;h+=`<div class="d ${t.length?(n<0?'l':'w'):''}" data-day="${k}">${d}<br>${t.length?money(n):''}</div>`}
+h+='</div></div>';if(sel){const t=a.trades.filter(x=>x.date==sel),q=S(t);h+=`<h3>${sel}</h3>`+full(t)+cards([['Liquidity score',t.length?Math.round(t.reduce((s,x)=>s+(+x.liq||0),0)/t.length):0],['Win / Loss',t.filter(x=>x.pnl>0).length+' / '+t.filter(x=>x.pnl<0).length]])}}
+if(tab==1){h='<div class="box"><div class="g">'+[['date','Date','date',today()],['pair','Pair'],['tin','Entry time','time'],['tout','Exit time','time'],['lot','Lot size','number'],['pnl','Profit / Loss $','number'],['entry','Entry price','number'],['sl','Stop loss','number'],['tp','Take profit','number'],['liq','Liquidity score (0-100)','number'],['before','Before screenshot','file'],['after','After screenshot','file']].map(f=>`<div>${F(...f)}</div>`).join('')+`</div><label>Direction</label><select id="dir"><option>Buy</option><option>Sell</option></select><label>Strategy</label><select id="st">${a.strategies.map(x=>`<option>${esc(x)}</option>`).join('')}</select>${F('note','Notes','area')}<p><button id="tr">${L('Save trade','ትሬድ አስቀምጥ')}</button></p></div>`+
+a.trades.slice().reverse().map(x=>`<div class="box"><b>${x.date} ${esc(x.pair)} ${x.dir} ${money(x.pnl)}</b><p>${esc(x.st)} | ${x.tin}–${x.tout} | lot ${x.lot}<br>Entry ${x.entry} SL ${x.sl} TP ${x.tp}<br>${esc(x.note)}</p><div class="g">${x.before?`<img data-f="${x.before}">`:''}${x.after?`<img data-f="${x.after}">`:''}</div><button data-rm="${x.id}">Delete</button></div>`).join('')}
+if(tab==2){let r=a.start;h=full(a.trades)+dayTable();const p=[r,...a.trades.slice().sort((x,y)=>x.date.localeCompare(y.date)).map(x=>r+=x.pnl)],lo=Math.min(...p),g=Math.max(...p)-lo||1;h+=`<div class="box">Equity<svg viewBox="0 0 300 100" width="100%"><polyline fill="none" stroke="#2f7de1" points="${p.map((v,i)=>i*300/(p.length-1||1)+','+(95-(v-lo)/g*90))}"/></svg></div>`}
+if(N[tab])h=notes(...N[tab]);
+if(tab==9){const d=key.ck||today(),c=a.checks[d]||{};h=cards([['Day',cons(d)+'%'],['Month',cons(d.slice(0,7))+'%'],['Year',cons(d.slice(0,4))+'%']])+`<div class="box">${F('ck','Date','date',d)}${a.rules.map((r,i)=>`<p><label><input type="checkbox" style="width:auto" data-c="${i}" ${c[r]?'checked':''}> ${esc(r)}</label></p>`).join('')}${F('rule','New rule')}<button id="ar">Add</button></div>`}
+if(tab==10)h=`<div class="box">${F('sn','New strategy')}<button id="as">Add</button></div>`+a.strategies.map(n=>`<h3>${esc(n)}</h3>`+full(a.trades.filter(x=>x.st==n))).join('');
+if(tab==11){const d=byDay().sort((x,y)=>y.net-x.net),loss=a.trades.filter(x=>x.pnl<0);h=(d.length?cards([['Best day',d[0].d],['Worst day',d[d.length-1].d]]):'<p>No trades yet</p>')+dayTable()+'<div class="box"><b>Losing trades</b>'+loss.map(x=>`<p>${x.date} ${esc(x.pair)} ${money(x.pnl)} — ${esc(x.note)}</p>`).join('')+'</div>'}
+$('#m').innerHTML=h;media()}
+$('#ac').onchange=e=>{db.i=+e.target.value;sel='';save();draw()};
+$('#lg').onclick=()=>{db.lang^=1;save();draw()};
+$('#add').onclick=()=>{const b=+prompt('Starting balance?','10000');if(b>0){db.a.push(mk('Account '+(db.a.length+1),b));db.i=db.a.length-1;save();draw()}};
+$('#m').onchange=e=>{const t=e.target,v=t.value;if(t.id=='cal'){key.cal=v;sel=''}else if(t.id=='ck')key.ck=v;else if(t.id=='k')key[N[tab][0]]=v;
+else if(t.dataset.c){const d=key.ck||today(),c=A().checks[d]=A().checks[d]||{};c[A().rules[t.dataset.c]]=t.checked;save()}else return;draw()};
+document.onclick=async e=>{const b=e.target.closest('[data-t],[data-day],[data-open],[data-del],[data-rm],#sv,#tr,#ar,#as');if(!b)return;const d=b.dataset,a=A(),v=id=>$('#'+id).value;
+if(d.t)tab=+d.t;else if(d.day)sel=d.day;else if(d.open)key[N[tab][0]]=d.open;
+else if(d.del){if(!confirm('Delete?'))return;delete a.notes[N[tab][0]][d.del]}
+else if(d.rm){if(!confirm('Delete?'))return;a.trades=a.trades.filter(x=>x.id!=d.rm)}
+else if(b.id=='ar'){if(v('rule'))a.rules.push(v('rule'))}else if(b.id=='as'){if(v('sn'))a.strategies.push(v('sn'))}
+else if(b.id=='sv'){const[kind,,fields,video]=N[tab];let k=v('k');if(!k)return;if(kind[0]=='w')k=week(k);const o={...a.notes[kind][k]};fields.forEach((f,i)=>o['n'+i]=v('n'+i));
+if(video){o.link=v('link');const f=$('#file').files[0];if(f){o.file='v'+Date.now();await put(o.file,f)}}a.notes[kind][k]=o;key[kind]=k;alert('Saved ✓')}
+else if(b.id=='tr'){if(!v('date')||!v('pair')||v('pnl')==='')return alert('Date, Pair, Profit / Loss');const x={id:Date.now(),pnl:+v('pnl')};
+for(const f of ['date','pair','tin','tout','lot','entry','sl','tp','liq','dir','st','note'])x[f]=v(f);
+for(const f of ['before','after']){const file=$('#'+f).files[0];if(file){x[f]=f+x.id;await put(x[f],file)}}a.trades.push(x)}
+save();draw()};
+</script></body></html>
